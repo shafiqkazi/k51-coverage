@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>K51 Chemist Coverage</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="k51-favicon-64.png">
+<link rel="apple-touch-icon" href="k51-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="K51 Coverage">
+<meta name="application-name" content="K51 Coverage">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f6f5;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e5eaee;--soft:#f1f5f4;
+  --pri:#0f766e;--pri2:#14b8a6;--priSoft:#d9f7f2;
+  --ok:#15803d;--okSoft:#dcfce7;--warn:#b45309;--warnSoft:#fef3c7;--bad:#dc2626;--badSoft:#fee2e2;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.06);
+  --cA:#0f766e;--cB:#7c3aed;--cC:#ea580c;--cD:#2563eb;
+  --nav:64px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1311;--card:#111d1a;--ink:#e8f2ef;--mute:#8aa39c;--line:#21322e;--soft:#16251f;
+    --pri:#2dd4bf;--pri2:#14b8a6;--priSoft:#0f3a35;
+    --ok:#4ade80;--okSoft:#12301d;--warn:#fbbf24;--warnSoft:#3a2d0c;--bad:#f87171;--badSoft:#3b1616;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+    --cA:#2dd4bf;--cB:#a78bfa;--cC:#fb923c;--cD:#60a5fa;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1311;--card:#111d1a;--ink:#e8f2ef;--mute:#8aa39c;--line:#21322e;--soft:#16251f;
+  --pri:#2dd4bf;--pri2:#14b8a6;--priSoft:#0f3a35;
+  --ok:#4ade80;--okSoft:#12301d;--warn:#fbbf24;--warnSoft:#3a2d0c;--bad:#f87171;--badSoft:#3b1616;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+  --cA:#2dd4bf;--cB:#a78bfa;--cC:#fb923c;--cD:#60a5fa;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit;color:inherit}
+#app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0f766e,#0e9384);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 22px 22px;box-shadow:0 8px 24px rgba(15,118,110,.25)}
+.top .row{display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+.top .sub{font-size:12.5px;opacity:.85}
+.grow{flex:1;min-width:0}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);flex:none}
+.syncdot{width:9px;height:9px;border-radius:50%;background:#fbbf24;display:inline-block;margin-right:6px}
+.syncdot.ok{background:#4ade80}.syncdot.err{background:#f87171}
+.banner{margin:12px 16px 0;padding:10px 12px;border-radius:14px;background:var(--warnSoft);color:var(--warn);font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.wrap{padding:14px 16px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.card+.card{margin-top:12px}
+h2{font-size:16px;margin:0 0 10px;font-weight:700}
+.muted{color:var(--mute)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+.flex{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.gap6{gap:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 8px;margin:0 -16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:500;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.chip b{font-weight:700;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--badSoft);color:var(--bad)}
+.chip b.done{background:var(--okSoft);color:var(--ok)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+:root[data-theme="dark"] .chip.on,:root:not([data-theme="light"]) .chip.on{color:#04211d}
+.chip.on b{background:rgba(255,255,255,.25);color:inherit}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:7px 8px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search{position:relative}
+.search input{width:100%;padding:11px 12px 11px 38px;border-radius:14px;border:1px solid var(--line);background:var(--card);outline:none}
+.search input:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(20,184,166,.18)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mute)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:11px 10px 11px 0;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.item .bar{width:5px;align-self:stretch;border-radius:0 4px 4px 0;background:var(--bad);flex:none}
+.item .bar.ok{background:var(--pri2)}
+.item .mid{flex:1;min-width:0;cursor:pointer}
+.item .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .ad{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tag{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.tag.g{background:var(--okSoft);color:var(--ok)}
+.tag.r{background:var(--badSoft);color:var(--bad)}
+.tag.p{background:var(--priSoft);color:var(--pri)}
+.tag.w{background:var(--warnSoft);color:var(--warn)}
+.tick{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:var(--mute);background:var(--card);transition:.15s}
+.tick svg{width:24px;height:24px}
+.tick:active{transform:scale(.92)}
+.tick.on{background:var(--pri);border-color:var(--pri);color:#fff}
+:root[data-theme="dark"] .tick.on,:root:not([data-theme="light"]) .tick.on{color:#04211d}
+.ring{position:relative;flex:none}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:700;line-height:1.1}
+.bigstat{display:flex;gap:12px}
+.stat{flex:1;background:var(--soft);border-radius:14px;padding:10px 12px}
+.stat .n{font-size:22px;font-weight:700;line-height:1.1}
+.stat .l{font-size:12px;color:var(--mute)}
+.pbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.pbar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pri2),var(--pri))}
+.pbar.m>i{background:var(--m)}
+.sugg{display:flex;flex-direction:column;gap:8px}
+.sugg button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;background:var(--soft)}
+.sugg .no{width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+:root[data-theme="dark"] .sugg .no,:root:not([data-theme="light"]) .sugg .no{color:#04211d}
+details.area{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+details.area+details.area{margin-top:8px}
+details.area summary{list-style:none;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600}
+details.area summary::-webkit-details-marker{display:none}
+details.area summary .cnt{margin-left:auto;font-size:12.5px;padding:2px 10px;border-radius:99px;background:var(--badSoft);color:var(--bad);font-weight:700}
+details.area[open] summary{border-bottom:1px solid var(--line)}
+.mini{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.mini:last-child{border-bottom:0}
+.mini .t{flex:1;min-width:0}
+.mini .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .t span{font-size:12.5px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.members{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mem{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px;border-top:4px solid var(--m)}
+.mem .nm{font-weight:700;font-size:14.5px}
+.mem .big{font-size:26px;font-weight:700;color:var(--m);line-height:1.1;margin-top:4px}
+.mem .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:2px}
+.mem.me{outline:2px solid var(--m)}
+.tablewrap{overflow-x:auto;margin:0 -14px;padding:0 14px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11.5px;color:var(--mute);font-weight:600}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--card);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+td .pct{display:inline-block;min-width:46px;padding:1px 6px;border-radius:99px;font-weight:700;font-size:12px}
+.pct.hi{background:var(--okSoft);color:var(--ok)}.pct.mid{background:var(--warnSoft);color:var(--warn)}.pct.lo{background:var(--badSoft);color:var(--bad)}
+.monthnav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:6px;box-shadow:var(--shadow)}
+.monthnav button{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--soft)}
+.monthnav button:disabled{opacity:.35}
+.monthnav b{font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:14px;font-weight:700;background:var(--pri);color:#fff}
+:root[data-theme="dark"] .btn,:root:not([data-theme="light"]) .btn{color:#04211d}
+.btn.sec{background:var(--soft);color:var(--ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.warn{background:var(--badSoft);color:var(--bad)}
+.btn.block{display:flex;width:100%}
+.btn.sm{padding:7px 12px;border-radius:11px;font-size:13px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12.5px;color:var(--mute);font-weight:600}
+.field input,.field select{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none;width:100%}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--mute);position:relative}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--pri)}
+nav button.on::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 4px 4px;background:var(--pri)}
+nav button i{position:absolute;top:6px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:99px;background:var(--bad);color:#fff;font-size:10.5px;font-style:normal;font-weight:700;display:grid;place-items:center;padding:0 5px}
+#scrim{position:fixed;inset:0;background:rgba(2,12,10,.5);z-index:50;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+#scrim.show{display:flex}
+#sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 12px}
+.hist{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.hist:last-child{border:0}
+.dotu{width:10px;height:10px;border-radius:50%;background:var(--m);flex:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom));z-index:60;background:#0f172a;color:#fff;padding:10px 14px;border-radius:14px;display:none;gap:14px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw;width:max-content;font-size:14px}
+#toast.show{display:flex}
+#toast button{color:#5eead4;font-weight:700}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 20px;max-width:480px;margin:0 auto}
+.login .logo{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,#0f766e,#14b8a6);display:grid;place-items:center;color:#fff;margin-bottom:16px;box-shadow:0 10px 24px rgba(15,118,110,.35)}
+.login h1{margin:0 0 4px;font-size:26px}
+.ubtn{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);margin-top:10px;text-align:left;font-weight:600;font-size:16px}
+.ubtn .avatar{background:var(--m);border:0;width:44px;height:44px;font-size:18px}
+.empty{text-align:center;padding:28px 10px;color:var(--mute)}
+.empty .em{font-size:38px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border:0}
+.kv span:first-child{color:var(--mute)}
+.kv span:last-child{text-align:right;font-weight:500}
+.hl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.hl .stat{text-align:center;padding:10px 6px}
+.mtbl td,.mtbl th{padding:8px 4px}
+.mtbl td:first-child{max-width:none}
+a{color:var(--pri)}
+
+.picker{position:relative;margin-top:2px}
+.pickbtn{width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left;font-weight:600}
+.pickbtn.open{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(20,184,166,.18)}
+.pickbtn svg{width:18px;height:18px;color:var(--mute);flex:none;transition:transform .15s}
+.pickbtn.open .chev{transform:rotate(180deg)}
+.pickbtn .lbl{font-size:11.5px;color:var(--mute);font-weight:500;display:block}
+.menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:25;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.18);max-height:min(58vh,440px);overflow-y:auto;padding:6px;animation:drop .14s ease}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.menu button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:10px;text-align:left;font-weight:500}
+.menu button:hover,.menu button.on{background:var(--soft)}
+.menu button.on{color:var(--pri);font-weight:600}
+.menu .nm{flex:1;min-width:0}
+.menu .bd{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--badSoft);color:var(--bad)}
+.menu .bd.done{background:var(--okSoft);color:var(--ok)}
+.placeholder{text-align:center;padding:34px 16px;color:var(--mute)}
+.placeholder svg{width:40px;height:40px;opacity:.55;margin-bottom:8px}
+.sechead{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}
+.sechead b{font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:var(--mute);font-weight:600}
+.sel{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);width:100%}
+#dstat.sel{width:auto}
+
+.top h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:1px}
+.av{border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;color:#fff;font-weight:700;flex:none;border:2px solid rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+button.avbtn{padding:0;border-radius:50%;line-height:0}
+.hero{background:linear-gradient(135deg,#0a5a54 0%,#0f766e 50%,#17b3a3 125%);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 68px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero::before{content:"";position:absolute;right:40px;bottom:-90px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero .row{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.hero .hello{font-size:12.5px;opacity:.85}
+.hero .who{font-size:19px;font-weight:700;line-height:1.2}
+.hero .hs{font-size:12.5px;opacity:.85}
+.pill{font-size:11.5px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:99px;white-space:nowrap;display:inline-flex;align-items:center}
+.kpi{margin:-46px 16px 0;position:relative;z-index:2}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+.k{background:var(--soft);border-radius:12px;padding:8px 10px}
+.k .n{font-size:20px;font-weight:700;line-height:1.1}
+.k .l{font-size:11.5px;color:var(--mute)}
+.tstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tm{text-align:center;padding:10px 4px 9px;border-radius:14px;background:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tm.me{outline:2px solid var(--m);background:var(--card)}
+.tm .av{border:2px solid var(--m)}
+.tm .n{font-weight:700;font-size:18px;color:var(--m);line-height:1.1;margin-top:3px}
+.tm .s{font-size:12px;font-weight:600}
+.tm .l{font-size:10.5px;color:var(--mute)}
+.caps{font-size:12.5px;letter-spacing:.9px;font-weight:700;text-transform:uppercase;margin:20px 2px 10px;display:flex;align-items:center;gap:8px;color:var(--ink);line-height:1.3}
+.caps::before{content:"";width:4px;align-self:stretch;min-height:16px;border-radius:3px;background:var(--pri2);flex:none}
+.mcard{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.mcard+.mcard{margin-top:10px}
+.mbtn{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left}
+.mbtn .no{width:32px;height:32px;border-radius:10px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.mbtn b{letter-spacing:.4px;font-size:14.5px}
+.mbtn>svg{width:18px;height:18px;color:var(--mute);transition:transform .15s;flex:none}
+.mcard.open .mbtn>svg{transform:rotate(180deg)}
+.mbtn .pbar{margin-top:6px;height:6px}
+.subs{border-top:1px solid var(--line);padding:6px;background:var(--soft)}
+.srow{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;text-align:left;background:var(--card);margin:4px 0}
+.srow.on{outline:2px solid var(--pri2)}
+.srow .lt{width:24px;height:24px;border-radius:8px;background:var(--priSoft);color:var(--pri);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.srow .nm{flex:1;min-width:0;font-weight:500}
+.srow .ct{font-size:12px;color:var(--mute);white-space:nowrap}
+.selhead{display:flex;align-items:center;gap:10px;margin:16px 2px 6px}
+.dangerzone{border:1px solid var(--badSoft)}
+.pf{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pf:last-child{border:0}
+.pf input[type=text]{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none}
+.pf .edit{position:relative;flex:none}
+.pf .edit i{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;border:2px solid var(--card)}
+.pf .edit i svg{width:12px;height:12px}
+.btn.danger{background:var(--badSoft);color:var(--bad)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" style="display:none"><div class="in" id="navin"></div></nav>
+<div id="scrim"><div id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ============ DATA (master file has priority) ============ */
+const BASE = [{"id":"10280702","leg":"77137","name":"A.R Pharmacy","addr":"Nevy Market, Nazirpur","thana":"Arongghata","area":"Navy Market, Goalkhali","asrc":"sheet","credit":50000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10284219","leg":"80699","name":"A.R Pharmacy","addr":"Beside Sabuj Sangho Ball Field, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10194053","leg":"80767","name":"A.R Pharmacy","addr":"Royer Mohol Honours Coll.road, K.m.c.h","thana":"Khulna Sadar","area":"KMCH, Royer Mohol (Khulna Sadar)","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10004695","leg":"81248","name":"Abdullah Medical Hall","addr":"20, No Road Mojgunni Abashik, Sondanga","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10292396","leg":"81400","name":"Abir Medical Hall","addr":"Salua Bazar, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10105038","leg":"81467","name":"Afif Pharmacy(dau)","addr":"Infront Of Minakhi Hall, Daulatpur(01777209605)","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"proposed","credit":0,"days":"Immediate","phone":"01777209605","created":"2025-08-18"},{"id":"10151400","leg":"77931","name":"Afifa Pharmacy","addr":"Salua Bazar","thana":"Dumuria","area":"Solua Bazar, Rongpur","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10056623","leg":"79889","name":"Agroni Pharmacy","addr":"Chondonimohol","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10060837","leg":"77178","name":"Al Amin Pharmacy","addr":"Beside Of Save & Safe, Nazirpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10281883","leg":"70741","name":"Alam Medical Hall","addr":"Boikaly Bazar, Boyra","thana":"Sonadanga","area":"Boikali","asrc":"sheet","credit":50000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10292663","leg":"80988","name":"Allah R Dan Pharmacy","addr":"Lotar More, Aronghata Bypass, Daulatpur(01671585438)","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"01671585438","created":"2025-08-18"},{"id":"10144257","leg":"69572","name":"Amena Clinic","addr":"Pather Bazar, Dighalia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10100630","leg":"70397","name":"Amena Med. Hall","addr":"Pather Bazar, Digholia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10328094","leg":"79836","name":"Amena Pharmacy","addr":"Maniktola Main Road, Daulatpur","thana":"Arongghata","area":"Maniktala","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10283247","leg":"73957","name":"Anika Pharmacy","addr":"Mujgunni R/A East Side Road","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10201210","leg":"81598","name":"Anika Pharmacy","addr":"Said Of Mujgoni #06 Road, Boykali, Sonadaga","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10007436","leg":"80033","name":"Ankon Pharmacy","addr":"Day Night College Road, 1957944556, Daulatpur-khulna","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10291162","leg":"81234","name":"Apurba Medical Hall","addr":"Rupampur, Deltola More, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10055359","leg":"80766","name":"Apurbo Pharmacy","addr":"Royer Mohol Honours Coll.road, K.m.c.h","thana":"Khulna Sadar","area":"KMCH, Royer Mohol (Khulna Sadar)","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10240778","leg":"79502","name":"Aqsa Pharmacy","addr":"Potherhat Bazar, Digholia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10334066","leg":"81524","name":"Araf Medical Hall","addr":"Arongghata Bazar, Daulatpur(01974342433)","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"01974342433","created":"2025-08-18"},{"id":"10006448","leg":"78541","name":"Arafat Pharmacy","addr":"Senhati Bazar","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10323493","leg":"80176","name":"Arian Pharmacy","addr":"Morole Market","thana":"Degholia","area":"Morol Market, Cable Ghat","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10055096","leg":"79485","name":"Arisha Medical Hall","addr":"Daulatpur, 01918-432852","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"01918432852","created":"2025-08-18"},{"id":"10245494","leg":"76977","name":"Ariyan Medicine Corner-kali","addr":"Kalibari Bazar, Chailsha","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10246050","leg":"73029","name":"Arman Pharmacy","addr":"Star-2 Gate","thana":"Degholia","area":"Star 2 Gate, Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10052367","leg":"73669","name":"Aroggo Niketan","addr":"Raligate, Daulatpur","thana":"Arongghata","area":"Raligate More","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10093782","leg":"64184","name":"Asha Med.hall","addr":"Senhati Bazar","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10105525","leg":"80503","name":"Asha Pharmacy","addr":"Daulatpur Main Road, Daulatpur","thana":"Arongghata","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10056491","leg":"81798","name":"Ashfaq Medical Hall","addr":"Kalibari More, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10055493","leg":"79724","name":"Ashoka Medical Hall","addr":"Beside Solua Bazar, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10324504","leg":"69389","name":"Aushad Bitan","addr":"C/O, DR. Abdul Mannan Khan","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":150000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10243634","leg":"81051","name":"Ayan Pharmacy","addr":"Chondhonimohall, Degolia","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10051180","leg":"79610","name":"Ayman Pharmacy","addr":"C/O MD. Mehedi Hasan, 019213-701926, Mortuza Mension, Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"019213701926","created":"2025-08-18"},{"id":"10325946","leg":"61380","name":"Balaka Pharmacy","addr":"Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":100000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10287926","leg":"81541","name":"Bangla Insaf Pharmacy","addr":"Karikorpara More(old Mosque), Daulatpur(01403722472)","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"01403722472","created":"2025-08-18"},{"id":"10008105","leg":"79900","name":"Bangladesh Ousad Ghar","addr":"Beside Save & Safe, Vumi Office, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10150723","leg":"81228","name":"Bapon Pharmacy","addr":"Botbera Choirasta, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10097117","leg":"80265","name":"Barnali Medicine Hall","addr":"1711308463, Infront Of Abu Naser Hospital","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10053075","leg":"67696","name":"Bismilla Medical Hall","addr":"Chondoni Mohol, Khalishpur","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10284284","leg":"70064","name":"Bismillah Aroggo Niketon","addr":"Thana Road, Kulibagan, Daulatpur","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10095515","leg":"81645","name":"Bismillah Kazol Pharmacy","addr":"Rangaquatar, Senhati","thana":"Degholia","area":"Shenhati, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10248164","leg":"81191","name":"Bismillah Pharma","addr":"Pother Bazar","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10048170","leg":"80137","name":"Bismillah Pharmacy","addr":"Bastuhara Colony, Daulotpur","thana":"Arongghata","area":"Bastuhara, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10010704","leg":"81294","name":"Bismillah Pharmacy","addr":"Barakpur","thana":"Degholia","area":"Barakpur","asrc":"fix","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10245242","leg":"81553","name":"Bismillah Pharmacy","addr":"Madrashah Market, Bastuara, Daulatpur","thana":"Arongghata","area":"Bastuhara, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10287212","leg":"81394","name":"Bismillah Pharmacy","addr":"Ad.m.pasa Kalibari, Daulatpur(01923790396)","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"01923790396","created":"2025-08-18"},{"id":"10000667","leg":"61394","name":"Bismillah Pharmacy","addr":"Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10391089","leg":"","name":"Bismillah Pharmacy ( Chondoni )","addr":"Ranger More, Chondoni Mohal","thana":"Degholia","area":"Chondoni Mohol","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2026-06-10"},{"id":"10335346","leg":"77210","name":"Bismillah Pharmacy (bokul)","addr":"Sabur Er More, Pirojpur","thana":"Sonadanga","area":"Boikali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10385723","leg":"","name":"Bismillah Pharmacy(h.gate)","addr":"Digholia Heath Complex Gate","thana":"Degholia","area":"Digholia + Mojid College More","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2026-04-06"},{"id":"10193900","leg":"71520","name":"Biswas Pharmacy","addr":"Pather Bazar, Terokhada","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10244878","leg":"80231","name":"Biswas Pharmacy(pabla)","addr":"Bonik Para, Pabla, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10062622","leg":"80193","name":"Bondu MH","addr":"Mosgunni Abasik Alska, Khalispur","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10240072","leg":"81422","name":"Brothers Pharmacy","addr":"Navy Market, Daulatpur","thana":"Arongghata","area":"Navy Market, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10243550","leg":"79547","name":"Chaya Medical Hall","addr":"Botbera, Rangpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10331758","leg":"79518","name":"College Pharmacy","addr":"Sarowar Khan College More, Sanhati","thana":"Degholia","area":"Shenhati, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10336012","leg":"77469","name":"Crecent Pharmacy","addr":"Infront Of Abu Naser Hos, Pirojpur Sadar","thana":"Arongghata","area":"Navy Market, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10005465","leg":"77135","name":"Cricent Medical Hall","addr":"Bastuhara Colony, Nazirpur","thana":"Sonadanga","area":"Bastuhara, Goalkhali","asrc":"sheet","credit":60000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10288305","leg":"74318","name":"Degholia Medicine","addr":"M.a.majid College More","thana":"Degholia","area":"Digholia + Mojid College More","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10001725","leg":"61832","name":"Dip Med.hall","addr":"Salua Bazar","thana":"Dumuria","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10097249","leg":"65349","name":"Dipa Med.hall","addr":"Salua Bazar","thana":"Dumuria","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10188413","leg":"61403","name":"Dipto Medicine Corner","addr":"Chandoni Mahal, Khalishpur","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10286465","leg":"81247","name":"Disha Medical Hall","addr":"Kalitola, Rongpur, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10281671","leg":"65237","name":"Doel Pharmacy","addr":"Rali-gate, Fulbari","thana":"Arongghata","area":"Raligate More","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10291302","leg":"81589","name":"Dr.ruksana Lily","addr":"Nagar Sastho Kendra, K.m.c.h","thana":"Khulna Sadar","area":"KMCH, Royer Mohol (Khulna Sadar)","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10052333","leg":"73658","name":"Dream Medical Hall","addr":"Pather Bazar","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10383543","leg":"","name":"Elahi Pharma","addr":"Infront Of Abu Naser Hospital, Mujgunni, Daulatpur","thana":"Khulna Sadar","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2026-03-03"},{"id":"10325523","leg":"69014","name":"Fatama Medical Hall","addr":"C/O, S.m.rezaul Islam, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10048814","leg":"69574","name":"Fatema Medical Hall","addr":"C/o-dr.tariqul Islam, Star 2 No Gate (van Stand), Senhati-dighalia","thana":"Degholia","area":"Star 2 Gate, Chondoni Mohol","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10002416","leg":"61361","name":"Fatema Pharmacy","addr":"Bus-stand, Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10007692","leg":"80957","name":"Firoza Pharmacy","addr":"Boyra Bazar, K.m.c.h","thana":"Khulna Sadar","area":"KMCH, Royer Mohol (Khulna Sadar)","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10057281","leg":"81596","name":"Forida Medical Hall","addr":"Tin Matha Mor, Lakhohati, Degholia(01839471374)","thana":"Degholia","area":"Lakhohati","asrc":"proposed","credit":0,"days":"Immediate","phone":"01839471374","created":"2025-08-18"},{"id":"10284709","leg":"78556","name":"FT Medical Hall","addr":"Rail Gate More, Doulotpur","thana":"Arongghata","area":"Raligate More","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10394862","leg":"","name":"Firoz Medical Hall","addr":"Kalibari, Daulatpur","thana":"Khalishpur","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"0","phone":"01957849054","created":"2026-07-24"},{"id":"10330532","leg":"80776","name":"Gazi Interprize","addr":"Star 1no Gate(01763705555)","thana":"Degholia","area":"Shenhati, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"01763705555","created":"2025-08-18"},{"id":"10198972","leg":"77456","name":"Gazi Pharmacy","addr":"C/o.dr.gazi Ashraf Hossain, Arongghat Bazar, Daulatpur","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10057572","leg":"74329","name":"Habib Pharmacy","addr":"Abu Naser Hospital Gate","thana":"Arongghata","area":"Navy Market, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10278894","leg":"68716","name":"Habib Pharmacy-dau","addr":"Bus-stand, Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10195029","leg":"80588","name":"Halimatus Sadia Swefa Center","addr":"Tatultola More, Degholia","thana":"Dacope","area":"Digholia + Mojid College More","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10010866","leg":"81584","name":"Hamida Pharmacy","addr":"Chandonimahal Bazar, Digholia","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10148504","leg":"81383","name":"Hasan Pharmacy","addr":"Pother Bazar, Degholia(01602606647)","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"01602606647","created":"2025-08-18"},{"id":"10012217","leg":"72534","name":"Heradoy Pharmacy","addr":"Modina Market","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10336604","leg":"73256","name":"Hira Pharmacy","addr":"Barmashil Gate","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10197220","leg":"74646","name":"Hossain Pharmacy","addr":"Raligate, Daulatpur","thana":"Arongghata","area":"Raligate More","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10005032","leg":"79837","name":"Hossen Pharmacy","addr":"Maniktola Main Road, Daulatpur","thana":"Arongghata","area":"Maniktala","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10239612","leg":"78611","name":"Imran Medical Hall","addr":"Baikali Bazar, Boyra","thana":"Khalishpur","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10197857","leg":"81522","name":"Information Center Pharmacy","addr":"Bustuhara Main Road, Daulatpur(01793303336)","thana":"Arongghata","area":"Bastuhara, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"01793303336","created":"2025-08-18"},{"id":"10236093","leg":"66925","name":"ISG Pharmacy","addr":"116 Mou Market","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10379933","leg":"","name":"Islamia Pharmacy","addr":"Chandoni Mohol","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2026-01-18"},{"id":"10324886","leg":"78136","name":"Jahan Med.hall","addr":"Barakpur","thana":"Degholia","area":"Barakpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10233439","leg":"69794","name":"Jahan Medical Hall","addr":"Hospital Road, Digholia","thana":"Degholia","area":"Nagar Ghat, Deara Colony","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10186054","leg":"78500","name":"Jahan Medicine","addr":"Abu-naser Hospital Gate, Hospital, Boyra","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"sheet","credit":25000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10240003","leg":"81777","name":"Jahan Pharmacy(arong)","addr":"Daulatpur","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10149972","leg":"80917","name":"Jami Pharmacy","addr":"Boiragi Para, Be.day Night Coll, Daulatpur(01926866503)","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"01926866503","created":"2025-08-18"},{"id":"10290115","leg":"79168","name":"Janata Pharmacy-pabla","addr":"Infornt Of Ideal School, Pabla, Daulatpur, 01798-237577","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"01798237577","created":"2025-08-18"},{"id":"10059445","leg":"74673","name":"Jannat Pharmacy","addr":"Mohsin More, 041-811446","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10148655","leg":"80771","name":"Jara Pharmacy","addr":"Golokdhm More, Mohesor Pasa, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10105949","leg":"79125","name":"Jeba Pharmacy","addr":"Bastuhara Colony, In Fornt Of Bnp Office, Boyra","thana":"Sonadanga","area":"Bastuhara, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10280261","leg":"68375","name":"Jhumu Med.hall","addr":"Salua Bazar","thana":"Dumuria","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10011395","leg":"79279","name":"Jomuna Pharmacy (botbera)","addr":"Botbera, Rongpur, Saluabazar, 01715-212572","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"01715212572","created":"2025-08-18"},{"id":"10057247","leg":"81119","name":"Jui Pharmacy","addr":"Kalibari, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10004984","leg":"78370","name":"K.h. Pharmacy","addr":"Mollar More, Pabla, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":40000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10292627","leg":"81626","name":"Kamal Medical Hall","addr":"Star-1 Gate, Senhati","thana":"Degholia","area":"Shenhati, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10142698","leg":"63912","name":"Kazi Medical Hall","addr":"Razzaque Mansion, Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10005398","leg":"77593","name":"Kazi Medicine","addr":"Hospital Gate, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10376864","leg":"","name":"Khodeza Medical Hall","addr":"Deyara Colony Bazar","thana":"Degholia","area":"Nagar Ghat, Deara Colony","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-12-04"},{"id":"10100663","leg":"80034","name":"Khulna Regional Cancer Hos.","addr":"Arongghata Bypass Road, 1676800277, Daulatpur-khulna","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10107726","leg":"80018","name":"Kohinur Medical Hall","addr":"Infront Of Siddikia Madrasa, Beside Abu Naser Hospital, Daulatpur-khulna","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10334982","leg":"81375","name":"Krishana Pharmacy","addr":"Morole Market","thana":"Degholia","area":"Morol Market, Cable Ghat","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10004271","leg":"81776","name":"Labib Medical Hall","addr":"Bastuara Colony, Daulatpur","thana":"Arongghata","area":"Bastuhara, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10235827","leg":"77709","name":"Labiba Medical Hall","addr":"Mondol Mill Gate, Khalishpur","thana":"Degholia","area":"Nagar Ghat, Deara Colony","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10198831","leg":"80955","name":"Lazz Pharma Ltd.","addr":"Daulatpur Bus Stand, Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":100000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10244917","leg":"80944","name":"Lazz Pharmacy","addr":"Daulatpur, Bus Stand","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10146394","leg":"79955","name":"Lima Medical Hall","addr":"Kulibagan, Goalkhali, Khalishpur-khulna","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10339155","leg":"80633","name":"Lota Pharmacy","addr":"Mohesor Pasa, Kalibary, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10193023","leg":"78618","name":"Lucky Medical Hall","addr":"Dolotpur Bazar","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10152387","leg":"74653","name":"M.d.- 5 Pharma.","addr":"Star -2 Gate","thana":"Degholia","area":"Star 2 Gate, Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10339039","leg":"80982","name":"M.H Pharmacy","addr":"Pakhir More, Pabla, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10323217","leg":"68084","name":"M.k. Pharmacy","addr":"Nondon Protab, Terokhada","thana":"Degholia","area":"Nandon Protap, Aroa","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10374951","leg":"","name":"M.L Pharmacy","addr":"Kamargati Bazar","thana":"Degholia","area":"Kamar Gati","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-11-07"},{"id":"10335323","leg":"77201","name":"M.S Pharmacy","addr":"Arongghata Bazar, Nazirpur","thana":"Arongghata","area":"Navy Market, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10098006","leg":"67245","name":"M/S Anjona Medical Hall","addr":"Sara Bottola, Boyra","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10332017","leg":"79595","name":"M/S Dali Pharmacy","addr":"Deara Coloni, 01938-129279","thana":"Degholia","area":"Nagar Ghat, Deara Colony","asrc":"sheet","credit":0,"days":"Immediate","phone":"01938129279","created":"2025-08-18"},{"id":"10055663","leg":"78855","name":"M/S Fatema Pharmacy","addr":"Haigram Poler Bazar","thana":"Degholia","area":"Hazi Gram, Poler Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10334013","leg":"80841","name":"M/S Halima Pharmacy","addr":"Kulibagan More, Daulatpur(01304075688)","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"01304075688","created":"2025-08-18"},{"id":"10289602","leg":"79924","name":"M/S Hassan Pharmacy","addr":"Daulatpur Trafic More, Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10194851","leg":"80083","name":"M/S Khan Pharmacy","addr":"Raligate, Daulatpur-01877980891","thana":"Arongghata","area":"Raligate More","asrc":"sheet","credit":0,"days":"Immediate","phone":"01877980891","created":"2025-08-18"},{"id":"10279495","leg":"78878","name":"M/S Kohinur Pharmacy","addr":"Star 2nd Gate","thana":"Degholia","area":"Star 2 Gate, Chondoni Mohol","asrc":"sheet","credit":30000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10379932","leg":"","name":"M/S Lucky Medicine Supply","addr":"Boikali Bazar","thana":"Khalishpur","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2026-01-18"},{"id":"10244401","leg":"79120","name":"M/S Medico Supply","addr":"Abu Naser Hospital, Main Road, Goalkhali","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10336969","leg":"81071","name":"M/S Mehak Pharmacy","addr":"Railgate Bazar, Daulatpur","thana":"Arongghata","area":"Raligate More","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10330163","leg":"79184","name":"M/S Mollah Pharmacy","addr":"Boikali Bazar","thana":"Sonadanga","area":"Boikali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10198277","leg":"80905","name":"M/S Parents Pharmacy","addr":"M.A Mazid College, Degolia","thana":"Degholia","area":"Digholia + Mojid College More","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10193487","leg":"80762","name":"M/S Rafi Pharmacy","addr":"Shenhati College Road, Degholia(01719684102)","thana":"Degholia","area":"Shenhati, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"01719684102","created":"2025-08-18"},{"id":"10102550","leg":"79652","name":"M/S Rahman Pharmacy","addr":"Arongghata Bazar, 01930-788189, Daulatpur Bazar, Opposite Minakkhi Hall","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"01930788189","created":"2025-08-18"},{"id":"10334229","leg":"79117","name":"M/S Rahman Pharmacy","addr":"Kalibari Bazar, Mohesherpasha, In Fornt Of Surjer Hasi Clinic","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10008708","leg":"79495","name":"M/S Raz Pharmacy","addr":"Senhati, 01726-505006","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"01726505006","created":"2025-08-18"},{"id":"10193365","leg":"80796","name":"M/S Rehana Pharmacy","addr":"Pother Bazar, Degolia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10096067","leg":"68505","name":"M/S Ridoy Pharmacy","addr":"In Fornt Of Bina Pani School","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10330572","leg":"81669","name":"M/S Saha Medical Hall","addr":"Mohessorpasa, Kalibari Bazar, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10152823","leg":"81240","name":"M/S Sarkar Pharmacy","addr":"Islamia College Gate, K.m.c.h(01997524557)","thana":"Khulna Sadar","area":"KMCH, Royer Mohol (Khulna Sadar)","asrc":"proposed","credit":0,"days":"Immediate","phone":"01997524557","created":"2025-08-18"},{"id":"10102986","leg":"80530","name":"M/S Seayem MH","addr":"Lacohati, Degolia","thana":"Degholia","area":"Lakhohati","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10335228","leg":"77041","name":"M/S Sikder Pharmacy","addr":"Daulotpur Bus-stand, Pirojpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":120000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10049161","leg":"80492","name":"M/S Tahasin Pharmacy","addr":"Morole Super Market, Degolia","thana":"Degholia","area":"Morol Market, Cable Ghat","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10280156","leg":"79561","name":"M/S Unique Pharmacy","addr":"Baikali Bazar","thana":"Sonadanga","area":"Boikali","asrc":"sheet","credit":50000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10197753","leg":"79169","name":"M/S Unique Pharmacy-2","addr":"Abu Naser Hospital Gate, Pabla, Daulatpur, 01915-739223","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"01915739223","created":"2025-08-18"},{"id":"10147829","leg":"69926","name":"M/s. Biswash Pharmacy","addr":"C/o. Mr.swapan Biswash, Terokhada","thana":"Degholia","area":"Nandon Protap, Aroa","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10057503","leg":"74305","name":"M/s. Rouza Pharmacy","addr":"Daulatpur Bazar","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10199101","leg":"77477","name":"M/s.joti Care","addr":"C/o.dr.biplob K.das, Pabla Road, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10291326","leg":"77179","name":"M/s:jannat Pharmacy","addr":"Arong-ghata Bazar, Pirojpur","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10330610","leg":"81672","name":"M/s:raihan Pharmacy","addr":"Andhirghat, Boyra, Khuna","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10248484","leg":"80993","name":"Ma Ausad Bitan","addr":"Rishi Para More, Daulatpur(01951878243)","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"01951878243","created":"2025-08-18"},{"id":"10093806","leg":"63202","name":"Ma Health Care","addr":"Arong-ghata, Fultala","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10144110","leg":"61630","name":"Ma Medical","addr":"Daulatpur Baby-stand","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10202065","leg":"80994","name":"Ma Medical","addr":"Railygate More, Daulatpur(01727460662)","thana":"Arongghata","area":"Raligate More","asrc":"sheet","credit":0,"days":"Immediate","phone":"01727460662","created":"2025-08-18"},{"id":"10049710","leg":"81423","name":"Ma Medical Hall","addr":"Salua Bazar, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10008006","leg":"78696","name":"Ma Medical Hall","addr":"Kabol-ghat, Barakpur","thana":"Degholia","area":"Morol Market, Cable Ghat","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10062945","leg":"77670","name":"Ma Medical Hall-1","addr":"Pather Bazar, Terokhada","thana":"Degholia","area":"Nandon Protap, Aroa","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10012624","leg":"76701","name":"Ma Medicin Hall","addr":"Kalibari Road, Pirojpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10004812","leg":"78221","name":"Ma Pharmacy","addr":"Day-night College Road, Doulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10146755","leg":"78567","name":"Ma Pharmacy","addr":"Star 2no.gate, Senhati College Road","thana":"Degholia","area":"Star 2 Gate, Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10095903","leg":"66315","name":"Ma Pharmacy","addr":"Bogdia School Math, Senhati","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10152035","leg":"79220","name":"Ma Pharmacy","addr":"Sutirkul Bzar","thana":"Degholia","area":"Shenhati, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10381286","leg":"","name":"Maa Medical Hall(boikali)","addr":"Boikali Bazar, Old Police Fari, Mujgunni","thana":"Sonadanga","area":"Boikali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2026-02-03"},{"id":"10390627","leg":"","name":"Maa Pharmacy","addr":"Senhati Bazar","thana":"Degholia","area":"Shenhati, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2026-06-07"},{"id":"10048966","leg":"77072","name":"Maa Pharmacy","addr":"Infront Of Abu Naser Hospital, Pirojpur","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"sheet","credit":50000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10010233","leg":"81802","name":"Maa Pharmacy","addr":"Senhati Bazar","thana":"Degholia","area":"Shenhati, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10196802","leg":"80291","name":"Maer Doa Medicine Supply","addr":"Asad Er More, Arongghata Bazar, Daulotpur, 01920264648","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"01920264648","created":"2025-08-18"},{"id":"10241438","leg":"71235","name":"Maherun Nesa/alaya PH.","addr":"Pather Bazar/senhati, Digholia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10155684","leg":"80304","name":"Mahjabin MH","addr":"Daulatpur Ghut, 01712958345, Degolia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"01712958345","created":"2025-08-18"},{"id":"10013392","leg":"77114","name":"Mahsin Medical Hall","addr":"Mahsin More","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10007461","leg":"70065","name":"Manik Chikitsaloy","addr":"Kulibagan, Thana Road, Daulatpur","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10015444","leg":"79574","name":"Medicine Garden","addr":"Afzal-er More, Boikaly","thana":"Sonadanga","area":"Boikali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10197756","leg":"81542","name":"Medicine Point Pharmacy","addr":"Pabla, Karikorpara, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10098258","leg":"79536","name":"Medicine Point-bypass","addr":"Arongghata Bypass, 01914-235607","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"01914235607","created":"2025-08-18"},{"id":"10186809","leg":"61824","name":"Medinova Med.hall","addr":"Salua Bazar","thana":"Dumuria","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10381290","leg":"","name":"Mimma Pharmacy","addr":"Sobuj Songho Math, Pabla","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2026-02-03"},{"id":"10333754","leg":"79822","name":"Minhazul Drug House","addr":"Maniktola, Daulatpur-01830696226","thana":"Arongghata","area":"Maniktala","asrc":"sheet","credit":0,"days":"Immediate","phone":"01830696226","created":"2025-08-18"},{"id":"10195916","leg":"81690","name":"Modern Opticals","addr":"Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10152579","leg":"78565","name":"Modina Pharmacy","addr":"Arong-ghata Bazar, Doulotpur","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10188830","leg":"67717","name":"Modina Pharmacy","addr":"Degholia Hospital Gate, Khalishpur","thana":"Degholia","area":"Digholia + Mojid College More","asrc":"sheet","credit":40000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10291391","leg":"81595","name":"Mollah Pharmacy","addr":"Mia Bari More, Lakhohati, Degholia(01855848524)","thana":"Degholia","area":"Lakhohati","asrc":"proposed","credit":0,"days":"Immediate","phone":"01855848524","created":"2025-08-18"},{"id":"10053007","leg":"67513","name":"Mollah Pharmacy","addr":"Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":150000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10143018","leg":"68405","name":"Mollah Pharmacy-2","addr":"Doulotpur Baby-stand, Boyra","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":150000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10048268","leg":"69644","name":"Monir Pharmacy","addr":"Degholia Health Complex, Dighalia","thana":"Degholia","area":"Digholia + Mojid College More","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10339263","leg":"81627","name":"Mr.bijon Ray","addr":"Barakpur, Degholia(01404875069)","thana":"Degholia","area":"Nandon Protap, Aroa","asrc":"sheet","credit":0,"days":"Immediate","phone":"01404875069","created":"2025-08-18"},{"id":"10202386","leg":"81631","name":"Mujahid Pharmacy","addr":"Hazigram Baileghat","thana":"Degholia","area":"Hazi Gram, Poler Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10095275","leg":"81217","name":"Munna Medical Hall","addr":"Kalibari Bazar, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"fix","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10394858","leg":"","name":"Md.Mubin Ahmed","addr":"Kalibari, Daulatpur","thana":"Khalishpur","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"0","phone":"01957849054","created":"2026-07-24"},{"id":"10096164","leg":"68370","name":"N.g.medicine Corner","addr":"Chunnur Battala, Boyra","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10145144","leg":"78445","name":"N.g.medicure","addr":"Infront Of Abu Naser Hos, Daulatpur","thana":"Arongghata","area":"Navy Market, Goalkhali","asrc":"sheet","credit":50000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10008284","leg":"70973","name":"N.g.pharmacy","addr":"Mohesher Pasha, Chalna","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10013429","leg":"77124","name":"N.m.pharma","addr":"Rishi Para More, Matibhanga","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10100428","leg":"80198","name":"N.N Pharmacy","addr":"1911434142, Mosgunni 9 No Ward, Boikali","thana":"Khalishpur","area":"Boikali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10145681","leg":"81664","name":"Nahar Medical Hall(hazigram)","addr":"Poler Bazar, Hazigram","thana":"Degholia","area":"Hazi Gram, Poler Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10191479","leg":"78371","name":"Nahar Pharmacy","addr":"Sharif Amzad Sarok, Pabla, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10011016","leg":"74487","name":"Nahar Pharmacy","addr":"Surma Bazar, Sanafi","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10048587","leg":"69545","name":"New Medical Hall","addr":"Dr.bisnupada Biswas, Barakpur, Dighalia","thana":"Degholia","area":"Barakpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10330926","leg":"80815","name":"New Shotota Phaarmacy","addr":"Shanati Bazar","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10331465","leg":"80835","name":"Nilkontho Pharmacy","addr":"Near Sabuj Sangho Mat, Pabla, Daulatpur(01742171431)","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"01742171431","created":"2025-08-18"},{"id":"10097316","leg":"63758","name":"Nipun Med.hall","addr":"Star 1no. Gate, Shahpur","thana":"Degholia","area":"Shenhati, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10197249","leg":"74647","name":"Nirmal Medical Hall","addr":"Thakurani Tola, Arranghata, Daulatpur","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10153538","leg":"70312","name":"Noor Medicin Corner","addr":"Satkhira Road","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10237416","leg":"74064","name":"Nuha Pharmacy","addr":"Bastuhara Coloni","thana":"Arongghata","area":"Bastuhara, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10048782","leg":"69480","name":"Nurjahan Medical Hall","addr":"Barakpur, Lakhohati Bazar, Dighalia","thana":"Degholia","area":"Lakhohati","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10288521","leg":"79842","name":"Nurjahan Pharmacy","addr":"Mujgunni Bus-stand, Boikali","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10008221","leg":"79880","name":"Oisojo Pharmacy","addr":"Golokdham More, Mohershorpasa, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10001408","leg":"67938","name":"Orka Medicial Hall","addr":"Saburer More, Boyra","thana":"Sonadanga","area":"Boikali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10232105","leg":"78597","name":"Oushad Samver","addr":"Baikali Bazar, Boyra","thana":"Khalishpur","area":"Boikali","asrc":"sheet","credit":100000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10247368","leg":"81239","name":"P.K Pharmacy","addr":"Jora Bottola, Rongpur, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10009315","leg":"81259","name":"Papia Pharmacy","addr":"Mohersopasa, Daulatpur(01912745395)","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"01912745395","created":"2025-08-18"},{"id":"10279900","leg":"71109","name":"Parash Pharmacy","addr":"Baikali Bazar","thana":"Sonadanga","area":"Boikali","asrc":"sheet","credit":50000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10370053","leg":"81835","name":"Paribarik Sastho Clinic","addr":"Maniktola, Daulatpur","thana":"Arongghata","area":"Maniktala","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-25"},{"id":"10284231","leg":"69653","name":"Poddar Pharmacy","addr":"Near Mandir, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10283612","leg":"80780","name":"Polley Pharmacy","addr":"Hazigram Poler Bazar","thana":"Degholia","area":"Hazi Gram, Poler Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10245758","leg":"81229","name":"Polok Pharmacy","addr":"Rongpur Bazar, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10240455","leg":"81437","name":"Poritosh Pharmacy","addr":"Gojendropur, Bastula, Daulatpur","thana":"Arongghata","area":"Bastuhara, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10246827","leg":"80285","name":"Pother Bazar Surgical Clinic","addr":"Pother Bazar","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10244292","leg":"80474","name":"Purobi Medical Hall","addr":"Beside Susilon Office, Boyra-01711981201","thana":"Sonadanga","area":"Bastuhara, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"01711981201","created":"2025-08-18"},{"id":"10339122","leg":"80632","name":"R.S Drag House","addr":"Golokdham More, Mohesor Pasa, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10004733","leg":"80333","name":"R.S Pharmacy","addr":"Asad Er More, Aronghata, Daulatpur","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10191219","leg":"63517","name":"Rab Med.hall","addr":"Pather Bazar, Dighalia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10139781","leg":"68874","name":"Rafa Medical Hall","addr":"Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10061477","leg":"77439","name":"Rafeza Med.hall","addr":"Infront Of Abu Naser Hosp, Daulatpur","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10062652","leg":"80194","name":"Rafi Medical Hall","addr":"East Corner. Road No 22, Khalispur","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10288334","leg":"74402","name":"Rahman Med.hall","addr":"Barakpur","thana":"Degholia","area":"Barakpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10140779","leg":"69484","name":"Rahmat Seba Ghor","addr":"Barakpur Bazar, Dighlia","thana":"Degholia","area":"Barakpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10057058","leg":"81238","name":"Rahul Pharmacy","addr":"Kalibati Mondir More, Rongpur, Daulatpur(01727739264)","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"01727739264","created":"2025-08-18"},{"id":"10245527","leg":"77158","name":"Raisa Pharmacy","addr":"Beside Of Save & Safe, Pirojpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10056984","leg":"81236","name":"Ramkrisna Pharmacy","addr":"Ruprampur, Dhalir Mat Rongpur, Daulatpur(01986528828)","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"proposed","credit":0,"days":"Immediate","phone":"01986528828","created":"2025-08-18"},{"id":"10244436","leg":"79589","name":"Rashid Pharmacy","addr":"Kabir Bottola","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10057023","leg":"81237","name":"Razib Pharmacy","addr":"Bastutola, Gognedropur, Daulatpur","thana":"Arongghata","area":"Bastuhara, Goalkhali","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10386800","leg":"","name":"Rekha Pharmacy","addr":"Amitav Bagchi, Saratala Asrom More","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2026-04-19"},{"id":"10329942","leg":"80124","name":"Rifa Drug House","addr":"Sher Er More, Boyra","thana":"Khulna Sadar","area":"KMCH, Royer Mohol (Khulna Sadar)","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10236606","leg":"65438","name":"Rime Medical Hall","addr":"Front Of Minakhi Hall","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10006481","leg":"79853","name":"Risa Pharmacy","addr":"Beside Save & Safe, Vumi Office-daulatpur, Khulna-01614010602","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"01614010602","created":"2025-08-18"},{"id":"10153690","leg":"81150","name":"Roja Pharmacy","addr":"Barakpur, Degolia","thana":"Degholia","area":"Barakpur","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10146009","leg":"79593","name":"Runto Medical Hall","addr":"Deara Coloni","thana":"Degholia","area":"Nagar Ghat, Deara Colony","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10401133","leg":"","name":"Rashida Pharmacy","addr":"In front of Addin Hospital, Boikali","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"0","phone":"01940749162","created":"2026-09-01"},{"id":"10153625","leg":"77070","name":"S.B Drug House","addr":"Rishipara More","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10280685","leg":"77025","name":"S.B Pharmacy","addr":"Abu Naser Hospital Gate, Nazirpur","thana":"Arongghata","area":"Abu Naser in front, Goalkhali","asrc":"sheet","credit":40000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10244297","leg":"81530","name":"S.i.g Pharmacy","addr":"Boyra Road, K.m.c.h(01946550570)","thana":"Khulna Sadar","area":"KMCH, Royer Mohol (Khulna Sadar)","asrc":"proposed","credit":0,"days":"Immediate","phone":"01946550570","created":"2025-08-18"},{"id":"10284669","leg":"78594","name":"S.M Pharmacy","addr":"23/1 Boyra Gowalkhali, Road","thana":"Khalishpur","area":"Boikali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10010942","leg":"81588","name":"Saad Medical Hall","addr":"Mostofa More, Rayer Mohol, K.m.c.h(01625337737)","thana":"Khulna Sadar","area":"KMCH, Royer Mohol (Khulna Sadar)","asrc":"proposed","credit":0,"days":"Immediate","phone":"01625337737","created":"2025-08-18"},{"id":"10007609","leg":"73785","name":"Sabbir Pharmacy","addr":"C/o.humayun Kabir, Chunnur Bottala, Pabla, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10327517","leg":"80442","name":"Sadman Pharmacy","addr":"Gykur Jwtola, Arongghata-01312323014, Daulatpur-khulna","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"01312323014","created":"2025-08-18"},{"id":"10103945","leg":"74393","name":"Safiqul Med.hall","addr":"Arong Ghata, Daulatpur","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10056449","leg":"81791","name":"Salman Pharmacy","addr":"Goldar Para, 1 & 2 No.gate","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10148354","leg":"81111","name":"Sardar Pharmacy","addr":"Saheb Para, Raligate, Daulatpur(01756455102)","thana":"Arongghata","area":"Raligate More","asrc":"proposed","credit":0,"days":"Immediate","phone":"01756455102","created":"2025-08-18"},{"id":"10277503","leg":"68498","name":"Sarder Pharmacy","addr":"Barakpur Bazar, Khalishpur","thana":"Degholia","area":"Barakpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10050191","leg":"65884","name":"Sarker Pharmacy","addr":"Pabla Road, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10287180","leg":"79897","name":"Satter Pharmacy","addr":"Panther Bazar, Digholia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10289277","leg":"79270","name":"Satyen Pharmacy","addr":"Gazitola, Rongpur, Saluabazar, 01732-033670","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"01732033670","created":"2025-08-18"},{"id":"10108511","leg":"80458","name":"Save Pharma","addr":"Boyra Bazar, Near Moszid, Daulatpur","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10332238","leg":"79614","name":"Sayed Pharmacy","addr":"Surma Bazar, Sanhati, 01726-184406","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"01726184406","created":"2025-08-18"},{"id":"10055879","leg":"81575","name":"Seba Medical Hall","addr":"Sutirkul More","thana":"Degholia","area":"Bastuhara, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10193246","leg":"70684","name":"Seba Sadon","addr":"Tula Potty","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10241634","leg":"81702","name":"Shakhawat Pharmacy","addr":"Navy Market, Daulatpur(01673200741)","thana":"Arongghata","area":"Navy Market, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"01673200741","created":"2025-08-18"},{"id":"10237166","leg":"69479","name":"Shamim Medical Hall","addr":"Dr.nur Hasan, Nagarghat, Dighalia","thana":"Degholia","area":"Nagar Ghat, Deara Colony","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10333295","leg":"74608","name":"Shan Pharmacy","addr":"Mohesher Pasha","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10013862","leg":"81455","name":"Sheakh Pharmacy","addr":"Pather Bazar, Degholia","thana":"Terokhada","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10098902","leg":"77503","name":"Sheba Medical Hall","addr":"Health Complex More","thana":"Degholia","area":"Digholia + Mojid College More","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10054586","leg":"70858","name":"Sheikh Med. Hall","addr":"C/o.mr.hafizur, Pater Bazar, Digholia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10233410","leg":"64431","name":"Sheikh Medical Hall","addr":"C/o. DR. Ruhul Amin, Khalishpur","thana":"Degholia","area":"Kamar Gati","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10101798","leg":"79559","name":"Sheikh Medical Hall","addr":"Boksibari, Senhati","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10245250","leg":"73122","name":"Sheikh Medical Hall","addr":"Rishipara More","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10335833","leg":"81789","name":"Sheikh Pharmacy(deyana)","addr":"Pakhir More, Deyana, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10052568","leg":"81110","name":"Sheikh Pharmacy-2","addr":"Arongghata Bazar, Daulatpur(01517815874)","thana":"Arongghata","area":"Arongghata Bazar","asrc":"proposed","credit":0,"days":"Immediate","phone":"01517815874","created":"2025-08-18"},{"id":"10148546","leg":"78492","name":"Shetu Pharmacy","addr":"Pabla Kes-bolal, Road-kobir Bortola, Doulotpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10327762","leg":"80108","name":"Shirina Pharmacy","addr":"Pother Bazar, Digholia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10332277","leg":"81325","name":"Shotota Medicine Corner","addr":"Mohesor Pasa, Poscim Para, Daulatpur(01937718939)","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"01937718939","created":"2025-08-18"},{"id":"10199016","leg":"77457","name":"Shotota Pharmacy","addr":"C/o.dr.shusanto, Arongghat Bazar, Daulatpur","thana":"Arongghata","area":"Arongghata Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10245269","leg":"72911","name":"Shotota Pharmacy","addr":"Senhati Bazar","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10052822","leg":"81428","name":"Shourab Medical Hall","addr":"Boritola Gate, Shenhati","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10328431","leg":"65378","name":"Shuchona Pharmacy","addr":"Pabla Bonik Para, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10291288","leg":"77116","name":"Shukti Pharmacy-2","addr":"Moheswarpasha","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10104286","leg":"81335","name":"Siddik Pharmacy","addr":"Digholia Puozila Hospital Gate, Digholia, Degholia","thana":"Fultala","area":"Digholia + Mojid College More","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10285664","leg":"70974","name":"Sikder Pharmacy","addr":"Relly Gate, Chalna","thana":"Arongghata","area":"Raligate More","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10289687","leg":"81741","name":"Sneha Medical Hall","addr":"Barakpur Bazar, Degholia(01832117267)","thana":"Degholia","area":"Barakpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"01832117267","created":"2025-08-18"},{"id":"10003639","leg":"81676","name":"Sommrito Paramedic","addr":"Nondonprotap, Barakpur, Degholia(01623304120)","thana":"Degholia","area":"Nandon Protap, Aroa","asrc":"sheet","credit":0,"days":"Immediate","phone":"01623304120","created":"2025-08-18"},{"id":"10054649","leg":"73795","name":"Square Medicine Corner","addr":"Mohesherpasha, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10010729","leg":"81295","name":"Sraboni Pharmacy","addr":"In Front Of Kali Mondir, Daulotpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10149114","leg":"79548","name":"Sree Guru Pharmacy","addr":"Chandonymohol Ghat, 01736-014141","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"01736014141","created":"2025-08-18"},{"id":"10333520","leg":"79274","name":"Sree Guru Pharmacy","addr":"Katakhal, Rongpur, Saluabazar, 01737-293883","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"01737293883","created":"2025-08-18"},{"id":"10333481","leg":"79273","name":"Sree Guru Pharmacy","addr":"Gastola, Rongpur, Saluabazar","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10290242","leg":"81562","name":"Srijon Pharmacy","addr":"Kobir Bottala, Daulatpur(01813731486)","thana":"Arongghata","area":"Deyana, Pabla","asrc":"proposed","credit":0,"days":"Immediate","phone":"01813731486","created":"2025-08-18"},{"id":"10010268","leg":"70177","name":"Sufia Pharmacy (apu)","addr":"Chandoni Mohol, Altafer More, Komrail, Sahapur","thana":"Degholia","area":"Chondoni Mohol","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10060813","leg":"77148","name":"Sukti Medical Hall","addr":"Maheshar Pasha Bazar, Pirojpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10058299","leg":"81630","name":"Sukura Pharmacy","addr":"Hazigram Polerbazar","thana":"Degholia","area":"Hazi Gram, Poler Bazar","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10332140","leg":"79634","name":"Sumaya Pharmacy","addr":"MD. Sorowar Hossain, 01982-675750, Baikali Bazar, Junction Road","thana":"Sonadanga","area":"Boikali","asrc":"proposed","credit":0,"days":"Immediate","phone":"01982675750","created":"2025-08-18"},{"id":"10141335","leg":"64311","name":"Sun Moon Pharmacy","addr":"Daulatpur","thana":"Arongghata","area":"Daulatpur Main Road","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10057887","leg":"81606","name":"Surjer Hasi Clinic","addr":"Kalibari, M Pasa, Daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10195239","leg":"81243","name":"Susnato Pharmacy","addr":"Gojendropur Beside Big Mondir, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10290484","leg":"72903","name":"Swapna Med.hall","addr":"Mazid Market, Khalishpur","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10399745","leg":"","name":"Sarder Pharmacy","addr":"Manjal Mollar Bottala, Pother Bazar, Digholia","thana":"Degholia","area":"Pother Bazar, Digholia","asrc":"proposed","credit":0,"days":"0","phone":"01911162923","created":"2026-08-22"},{"id":"10241481","leg":"71060","name":"Tahmid Medicine Corner","addr":"Bastuhara Main Road","thana":"Arongghata","area":"Bastuhara, Goalkhali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10371806","leg":"","name":"Tahmid Pharmacy(pabla)","addr":"Deyana Pabla, Daulatpur","thana":"Arongghata","area":"Deyana, Pabla","asrc":"sheet","credit":0,"days":"Immediate","phone":"1713214018","created":"2025-09-28"},{"id":"10288816","leg":"74514","name":"Tahura Drug House","addr":"Broytala Ghat, Surma Bazar","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10245582","leg":"77215","name":"Tamim Pharmacy","addr":"Rayer-mohal, Pirojpur","thana":"Sonadanga","area":"KMCH, Royer Mohol (Khulna Sadar)","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10190362","leg":"65444","name":"Tanvir Pharmacy","addr":"Senhati","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10004191","leg":"81436","name":"Tisha Pharmacy","addr":"Katakhal Bazar, Daulatpur","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10145094","leg":"79089","name":"Tonmoy Pharmacy","addr":"Morol Market","thana":"Degholia","area":"Morol Market, Cable Ghat","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10286427","leg":"79757","name":"Top Care Pharmacy","addr":"M.pasa Bazar, Kalibari-daulatpur","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10011372","leg":"79277","name":"Tulshi Medical Hall","addr":"Sara Bottola, Rongpur, Saluabazar, 01319-308056","thana":"Arongghata","area":"Solua Bazar, Rongpur","asrc":"sheet","credit":50000,"days":"30","phone":"01319308056","created":"2025-08-18"},{"id":"10284326","leg":"81675","name":"Turzo Medical Hall","addr":"Nondonprotap, Barakpur, Degholia(01913249648)","thana":"Degholia","area":"Nandon Protap, Aroa","asrc":"proposed","credit":0,"days":"Immediate","phone":"01913249648","created":"2025-08-18"},{"id":"10051282","leg":"69445","name":"Tutul Pharmacy","addr":"C/O, DR. Habibur Rahman, Khalishpur","thana":"Degholia","area":"Nagar Ghat, Deara Colony","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10399005","leg":"","name":"Tutul Medical Hall","addr":"Govt. M.A Majid College Digholia","thana":"Degholia","area":"Digholia + Mojid College More","asrc":"proposed","credit":0,"days":"0","phone":"01911093091","created":"2026-08-17"},{"id":"10186541","leg":"78389","name":"Uttara Pharmacy-2","addr":"Health Complex More","thana":"Degholia","area":"Digholia + Mojid College More","asrc":"sheet","credit":50000,"days":"30","phone":"","created":"2025-08-18"},{"id":"10098846","leg":"67739","name":"Zakir Medical Hall","addr":"Senhati Bazar","thana":"Degholia","area":"Shenhati, Digholia","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10198363","leg":"76897","name":"Zaman Pharmacy","addr":"Boikali Bazar, Pirojpur","thana":"Sonadanga","area":"Boikali","asrc":"sheet","credit":0,"days":"Immediate","phone":"","created":"2025-08-18"},{"id":"10152807","leg":"81235","name":"Zaman Pharmacy","addr":"Kalibati More, Rangpur, Daulatpur(01981878024)","thana":"Arongghata","area":"Kalibari, Mohessor Pasha","asrc":"proposed","credit":0,"days":"Immediate","phone":"01981878024","created":"2025-08-18"}];
+let CHEM = [];
+const FB_DEFAULT = "https://k51-coverage-default-rtdb.asia-southeast1.firebasedatabase.app"; // Team database (Firebase Realtime Database)
+const USERS = [
+  {k:'A', name:'Kazi Shafiqul Islam'},
+  {k:'B', name:'Bulbul Ahmed'},
+  {k:'C', name:'Ruhul Amin'},
+  {k:'D', name:'Suruj Ali'}
+];
+const MAIN = [
+  {id:'m1', name:'BOIKALI ABUNASER', subs:['Abu Naser in front, Goalkhali','Navy Market, Goalkhali','Bastuhara, Goalkhali','Boikali']},
+  {id:'m2', name:'DAULATPUR', subs:['Daulatpur Main Road','Deyana, Pabla']},
+  {id:'m3', name:'ARONG GHATA', subs:['Arongghata Bazar','Kalibari, Mohessor Pasha','Raligate More','Maniktala']},
+  {id:'m4', name:'DIGHOLIA', subs:['Shenhati, Digholia','Pother Bazar, Digholia','Barakpur','Star 2 Gate, Chondoni Mohol','Chondoni Mohol','Digholia + Mojid College More','Nagar Ghat, Deara Colony','Morol Market, Cable Ghat','Hazi Gram, Poler Bazar','Kamar Gati','Nandon Protap, Aroa','Lakhohati']},
+  {id:'m5', name:'SHOLUA RONGPUR', subs:['Solua Bazar, Rongpur']}
+];
+const MAIN_SUBS = new Set(MAIN.flatMap(m=>m.subs));
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+/* ============ helpers ============ */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const mOf=d=>d.slice(0,7);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const U=k=>USERS.find(u=>u.k===k);
+const mlabel=m=>{const [y,mm]=m.split('-');return MONTHS[+mm-1]+' '+y};
+const shiftMonth=(m,n)=>{const [y,mm]=m.split('-').map(Number);const d=new Date(y,mm-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const dshort=d=>{const x=new Date(d+'T00:00:00');return x.getDate()+' '+MONTHS[x.getMonth()].slice(0,3)+' '+x.getFullYear()};
+const dlong=d=>{const x=new Date(d+'T00:00:00');return DAYS[x.getDay()]+', '+x.getDate()+' '+MONTHS[x.getMonth()]+' '+x.getFullYear()};
+const ucolor=k=>'var(--c'+k+')';
+const pct=(a,b)=>b?Math.round(a*100/b):0;
+const svg=(p,extra)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '+(extra||'')+'>'+p+'</svg>';
+const IC={
+ home:svg('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'),
+ todo:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>'),
+ team:svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.2 4.5 2.3 4.5 5.3"/>'),
+ list:svg('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'),
+ more:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+ check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>','stroke-width="3"'),
+ search:svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+ left:svg('<path d="M15 5l-7 7 7 7"/>','width="20" height="20"'),
+ right:svg('<path d="M9 5l7 7-7 7"/>','width="20" height="20"'),
+ chev:svg('<path d="M6 9l6 6 6-6"/>'),
+ pin:svg('<path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+ down:svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>','width="18" height="18"'),
+ copy:svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>','width="18" height="18"'),
+ plus:svg('<path d="M12 5v14M5 12h14"/>','width="18" height="18"'),
+ cam:svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+ pill:svg('<path d="M10.5 20.5l-7-7a4.9 4.9 0 017-7l7 7a4.9 4.9 0 01-7 7z"/><path d="M8.5 8.5l7 7"/>','width="34" height="34"'),
+ ok:svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>')
+};
+
+/* ============ state ============ */
+const S={
+  tab:'home', me:LS.get('k51.user',null), month:mOf(today()),
+  area:'', openMain:null, flt:'all', q:'', unc:'team',
+  dir:{q:'',area:'',stat:'all',credit:false,prop:false},
+  fb:(LS.get('k51.fb',null)||FB_DEFAULT||'').trim().replace(/\/+$/,''),
+  visits:LS.get('k51.visits',{}), ov:LS.get('k51.ov',{}), ed:LS.get('k51.ed',{}), nw:LS.get('k51.nw',{}), prof:LS.get('k51.prof',{}),
+  pending:LS.get('k51.pending',[]),
+  sync:{st:'idle',last:null,err:''}, sheet:null, sheetDate:today(), pulled:{}
+};
+const persist=()=>{LS.set('k51.visits',S.visits);LS.set('k51.ov',S.ov);LS.set('k51.ed',S.ed);LS.set('k51.nw',S.nw);LS.set('k51.prof',S.prof);LS.set('k51.pending',S.pending)};
+
+/* ---- profiles ---- */
+const uName=k=>(S.prof[k]&&S.prof[k].name)||U(k).name;
+const uShort=k=>{const t=uName(k).split(/\s+/).filter(w=>!/^md\.?$/i.test(w));return t[0]||uName(k)};
+function av(k,size){
+  const p=S.prof[k],st='width:'+size+'px;height:'+size+'px;';
+  if(p&&p.photo) return '<img class="av" alt="" src="'+p.photo+'" style="'+st+'">';
+  return '<span class="av" style="'+st+'background:'+ucolor(k)+';font-size:'+Math.round(size*.42)+'px">'+esc(uShort(k)[0].toUpperCase())+'</span>';
+}
+
+/* ---- merged chemist list (base master + edits + additions - deletions) ---- */
+function rebuild(){
+  const out=[];
+  const apply=c=>{
+    const e=S.ed[c.id]; if(e&&e.deleted) return;
+    const r=Object.assign({},c,e||{}); delete r.deleted;
+    if(!(e&&e.area)&&S.ov[c.id]) r.area=S.ov[c.id].a;
+    out.push(r);
+  };
+  BASE.forEach(apply);
+  Object.keys(S.nw).forEach(id=>apply(S.nw[id]));
+  CHEM=out;
+}
+function deletedList(){
+  const all=BASE.concat(Object.keys(S.nw).map(k=>S.nw[k]));
+  return all.filter(c=>S.ed[c.id]&&S.ed[c.id].deleted).map(c=>Object.assign({},c,S.ed[c.id]));
+}
+
+/* ============ remote (Firebase Realtime Database REST) ============ */
+async function fb(path,method,body,query){
+  if(!S.fb) throw new Error('not configured');
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);
+  try{
+    const r=await fetch(S.fb+'/'+path+'.json'+(query?('?'+query):''),{method:method||'GET',headers:body!==undefined?{'Content-Type':'application/json'}:undefined,body:body!==undefined?JSON.stringify(body):undefined,signal:ctl.signal});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(to)}
+}
+let flushing=false;
+async function flush(){
+  if(!S.fb||flushing) return;
+  flushing=true;
+  try{
+    while(S.pending.length){
+      const p=S.pending[0];
+      await fb(p.path,p.op==='del'?'DELETE':'PUT',p.op==='del'?undefined:p.val);
+      S.pending.shift();LS.set('k51.pending',S.pending);
+    }
+  }finally{flushing=false}
+}
+async function pullMonth(m){
+  const remote=(await fb('visits/'+m))||{};
+  const pend=new Set(S.pending.map(p=>p.path));
+  for(const id in S.visits){
+    if(mOf(S.visits[id].d)===m && !(id in remote) && !pend.has('visits/'+m+'/'+id)) delete S.visits[id];
+  }
+  for(const id in remote){ if(!pend.has('visits/'+m+'/'+id)) S.visits[id]=remote[id]; }
+  S.pulled[m]=Date.now();
+}
+function mergeMap(remote,prefix){
+  const r=Object.assign({},remote||{});
+  S.pending.forEach(p=>{
+    if(p.path.indexOf(prefix+'/')!==0) return;
+    const k=p.path.slice(prefix.length+1); if(k.indexOf('/')>=0) return;
+    if(p.op==='del') delete r[k]; else r[k]=p.val;
+  });
+  return r;
+}
+let syncing=false;
+async function sync(force){
+  if(!S.fb){S.sync.st='local';render(true);return}
+  if(syncing) return; syncing=true;
+  S.sync.st='busy';paintStatus();
+  try{
+    await flush();
+    const months=Object.keys((await fb('visits','GET',undefined,'shallow=true'))||{});
+    const cur=mOf(today());
+    for(const m of months){
+      if(force||m===cur||m===S.month||!S.pulled[m]) await pullMonth(m);
+    }
+    S.ov=mergeMap(await fb('areaOverride'),'areaOverride');
+    S.ed=mergeMap(await fb('chemEdits'),'chemEdits');
+    S.nw=mergeMap(await fb('chemNew'),'chemNew');
+    S.prof=mergeMap(await fb('profiles'),'profiles');
+    persist();invalidate();
+    S.sync={st:'ok',last:new Date(),err:''};
+  }catch(e){
+    S.sync={st:'err',last:S.sync.last,err:e.message||String(e)};
+  }finally{syncing=false;render(true)}
+}
+function queue(op,path,val){
+  S.pending=S.pending.filter(p=>p.path!==path);
+  S.pending.push({op,path,val});persist();
+  if(S.fb) flush().then(()=>{S.sync={st:'ok',last:new Date(),err:''};paintStatus()}).catch(e=>{S.sync={st:'err',last:S.sync.last,err:e.message};paintStatus()});
+}
+
+/* ============ index & stats ============ */
+let _idx=null;
+function invalidate(){_idx=null;rebuild()}
+function idx(){
+  if(_idx) return _idx;
+  const all={},mon={};
+  for(const id in S.visits){
+    const v=S.visits[id];v.id=id;
+    (all[v.c]=all[v.c]||[]).push(v);
+    const m=mOf(v.d);
+    if(!mon[m]) mon[m]={};
+    (mon[m][v.c]=mon[m][v.c]||[]).push(v);
+  }
+  for(const c in all) all[c].sort((a,b)=>(b.d+(b.t||0))>(a.d+(a.t||0))?1:-1);
+  _idx={all,mon};return _idx;
+}
+const chArea=c=>c.area;
+const isProposed=c=>c.asrc==='proposed'&&!(S.ed[c.id]&&S.ed[c.id].area)&&!S.ov[c.id];
+function stat(c,m){
+  const a=(idx().mon[m]||{})[c.id]||[];
+  const by={};USERS.forEach(u=>by[u.k]={v:0,o:0});
+  a.forEach(v=>{if(by[v.u]){by[v.u].v++;if(v.o)by[v.u].o++}});
+  return {v:a.length,o:a.filter(x=>x.o).length,by,cov:a.length>0};
+}
+function lifetime(c){
+  const a=idx().all[c.id]||[];
+  const by={};USERS.forEach(u=>by[u.k]={v:0,o:0,last:''});
+  a.forEach(v=>{const b=by[v.u];if(!b)return;b.v++;if(v.o)b.o++;if(v.d>b.last)b.last=v.d});
+  return {v:a.length,o:a.filter(x=>x.o).length,by,a};
+}
+/* area groups: five main areas + OTHERS (anything not in the main list) */
+function groups(){
+  const present=new Set(CHEM.map(chArea));
+  const others=[...present].filter(a=>!MAIN_SUBS.has(a)).sort();
+  const g=MAIN.map(m=>({id:m.id,name:m.name,subs:m.subs.slice()}));
+  if(others.length) g.push({id:'m0',name:'OTHERS',subs:others});
+  return g;
+}
+function areaList(){return groups().flatMap(g=>g.subs)}
+function allAreaChoices(){
+  const set=new Set(areaList());set.add('OTHERS');
+  return [...set];
+}
+function summary(m){
+  const res={total:CHEM.length,team:0,visits:0,orders:0,per:{},areas:{}};
+  USERS.forEach(u=>res.per[u.k]={cov:0,v:0,o:0,solo:0});
+  areaList().forEach(a=>{res.areas[a]={total:0,team:0,per:{A:0,B:0,C:0,D:0}}});
+  CHEM.forEach(c=>{
+    const s=stat(c,m);
+    const a=res.areas[chArea(c)]||(res.areas[chArea(c)]={total:0,team:0,per:{A:0,B:0,C:0,D:0}});
+    a.total++;
+    if(s.cov){res.team++;a.team++}
+    res.visits+=s.v;res.orders+=s.o;
+    let who=0;
+    USERS.forEach(u=>{const b=s.by[u.k];if(b.v){res.per[u.k].cov++;a.per[u.k]++;who++}res.per[u.k].v+=b.v;res.per[u.k].o+=b.o});
+    if(who===1) USERS.forEach(u=>{if(s.by[u.k].v)res.per[u.k].solo++});
+  });
+  return res;
+}
+
+/* ============ actions ============ */
+function addVisit(c,order,date){
+  const d=date||today();
+  const id=uid();
+  const v={c:c.id,u:S.me,d:d,o:order?1:0,t:Date.now()};
+  S.visits[id]=v;invalidate();
+  queue('put','visits/'+mOf(d)+'/'+id,v);
+  return id;
+}
+function delVisit(id){
+  const v=S.visits[id];if(!v)return;
+  delete S.visits[id];invalidate();
+  queue('del','visits/'+mOf(v.d)+'/'+id);
+}
+function myTodayVisits(c){
+  return (idx().all[c.id]||[]).filter(v=>v.u===S.me&&v.d===today());
+}
+function quickTick(id){
+  const c=CHEM.find(x=>x.id===id);if(!c)return;
+  const mine=myTodayVisits(c);
+  if(mine.length){
+    mine.forEach(v=>delVisit(v.id));
+    toast('Removed today\'s visit: '+c.name);
+  }else{
+    const first=!stat(c,mOf(today())).cov;
+    const vid=addVisit(c,true);
+    toast('Visit + order recorded: '+c.name+(first?' (newly covered)':''),()=>{delVisit(vid);render(true)});
+  }
+  render(true);
+}
+function saveEdit(id,patch){
+  S.ed[id]=Object.assign({},S.ed[id]||{},patch);
+  persist();invalidate();queue('put','chemEdits/'+id,S.ed[id]);
+}
+function saveProfile(k,patch){
+  S.prof[k]=Object.assign({},S.prof[k]||{},patch);
+  persist();queue('put','profiles/'+k,S.prof[k]);
+}
+function fileToAvatar(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>rej(new Error('read'));
+    fr.onload=()=>{
+      const im=new Image();
+      im.onerror=()=>rej(new Error('image'));
+      im.onload=()=>{
+        const n=200,c=document.createElement('canvas');c.width=n;c.height=n;
+        const s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=(im.height-s)/2;
+        c.getContext('2d').drawImage(im,sx,sy,s,s,0,0,n,n);
+        res(c.toDataURL('image/jpeg',0.82));
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+let toastT=null;
+function toast(msg,undo){
+  const t=document.getElementById('toast');
+  t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button id="undo">Undo</button>':'');
+  t.classList.add('show');
+  if(undo) document.getElementById('undo').onclick=()=>{undo();t.classList.remove('show')};
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),undo?6000:3200);
+}
+
+/* ============ UI pieces ============ */
+function ringSVG(p,size,stroke,color){
+  const r=(size-stroke)/2,c=2*Math.PI*r,o=c*(1-Math.min(100,p)/100);
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--soft)" stroke-width="'+stroke+'"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+(color||'var(--pri2)')+'" stroke-width="'+stroke+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+o+'"/></svg>';
+}
+function ring(p,size,stroke,label,color){
+  return '<div class="ring" style="width:'+size+'px;height:'+size+'px">'+ringSVG(p,size,stroke,color)+'<div class="t">'+label+'</div></div>';
+}
+function monthNav(){
+  const cur=mOf(today());
+  return '<div class="monthnav"><button data-act="month" data-d="-1" aria-label="Previous month">'+IC.left+'</button><b>'+mlabel(S.month)+'</b><button data-act="month" data-d="1" aria-label="Next month" '+(S.month>=cur?'disabled':'')+'>'+IC.right+'</button></div>';
+}
+function pctClass(p){return p>=80?'hi':p>=40?'mid':'lo'}
+function statusHTML(){
+  const st=S.sync.st;
+  if(!S.fb) return '<span class="syncdot"></span>Local mode';
+  const dot=st==='ok'?'<span class="syncdot ok"></span>Synced':st==='err'?'<span class="syncdot err"></span>Offline':'<span class="syncdot"></span>Syncing…';
+  return dot+(S.pending.length?' · '+S.pending.length+' queued':'');
+}
+function topbar(title,sub){
+  return '<div class="top"><div class="row"><div class="grow"><h1>'+esc(title)+'</h1><div class="sub"><span>'+esc(sub||'')+'</span><span> · </span><span id="status">'+statusHTML()+'</span></div></div>'+
+   '<button class="avbtn" data-act="tab" data-t="more" aria-label="Profile">'+av(S.me,40)+'</button></div></div>';
+}
+function paintStatus(){const el=document.getElementById('status');if(el)el.innerHTML=statusHTML()}
+const banner=()=>S.fb?'':'<div class="banner"><span>Local mode: data is stored on this phone only and is not shared with your team. <a href="#" data-act="tab" data-t="more">Connect Firebase</a></span></div>';
+function credTag(c){return c.credit>0?'<span class="tag w">Credit '+(c.credit>=1000?(c.credit/1000)+'k':c.credit)+' · '+esc(c.days)+'d</span>':''}
+
+function chRow(c,showArea){
+  const m=mOf(today());
+  const st=stat(c,m);
+  const mine=myTodayVisits(c).length>0;
+  const my=st.by[S.me]?st.by[S.me].v:0;
+  let tags='';
+  if(mine) tags+='<span class="tag g">Visited today</span>';
+  tags+=st.cov?'<span class="tag p">Team '+st.v+'</span>':'<span class="tag r">Not covered</span>';
+  if(my) tags+='<span class="tag">Me '+my+'</span>';
+  tags+=credTag(c);
+  if(isProposed(c)) tags+='<span class="tag">Area proposed</span>';
+  return '<div class="item"><div class="bar '+(st.cov?'ok':'')+'"></div><div class="mid" data-act="open" data-id="'+c.id+'"><div class="nm">'+esc(c.name)+'</div><div class="ad">'+(showArea?esc(chArea(c))+' · ':'')+esc(c.addr||c.thana||'')+'</div><div class="tags">'+tags+'</div></div>'+
+   '<button class="tick '+(mine?'on':'')+'" data-act="quick" data-id="'+c.id+'" aria-label="Record visit">'+IC.check+'</button></div>';
+}
+function greet(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+
+/* ============ views ============ */
+function viewHome(){
+  const m=mOf(today());
+  const sum=summary(m);
+  const mine=Object.values(S.visits).filter(v=>v.u===S.me&&v.d===today());
+  const G=groups();
+  let h='<div class="hero"><div class="row"><button class="avbtn" data-act="tab" data-t="more" aria-label="Profile">'+av(S.me,58)+'</button><div class="grow"><div class="hello">'+greet()+'</div><div class="who">'+esc(uName(S.me))+'</div><div class="hs">Territory K51 · '+dlong(today())+'</div></div></div>'+
+    '<div class="row" style="margin-top:12px"><span class="pill" id="status">'+statusHTML()+'</span><span class="pill" style="margin-left:auto">Today: '+mine.length+' visits · '+mine.filter(v=>v.o).length+' orders</span></div></div>';
+  h+='<div class="kpi"><div class="card"><div class="flex">'+ring(pct(sum.team,sum.total),96,10,'<div><div style="font-size:22px">'+pct(sum.team,sum.total)+'%</div><div class="tiny muted" style="font-weight:500">Team coverage</div></div>')+
+     '<div class="kgrid"><div class="k"><div class="n" style="color:var(--ok)">'+sum.team+'</div><div class="l">Covered</div></div><div class="k"><div class="n" style="color:var(--bad)">'+(sum.total-sum.team)+'</div><div class="l">Uncovered</div></div><div class="k"><div class="n">'+sum.visits+'</div><div class="l">Visits · '+MONTHS[+m.slice(5)-1].slice(0,3)+'</div></div><div class="k"><div class="n">'+sum.orders+'</div><div class="l">Orders · '+MONTHS[+m.slice(5)-1].slice(0,3)+'</div></div></div></div></div>';
+  h+='<div class="card"><div class="tstrip">'+USERS.map(u=>{const p=sum.per[u.k];return '<div class="tm '+(u.k===S.me?'me':'')+'" style="--m:'+ucolor(u.k)+'">'+av(u.k,42)+'<div class="s">'+esc(uShort(u.k))+'</div><div class="n">'+p.cov+'</div><div class="l">covered · '+p.o+' orders</div></div>'}).join('')+'</div></div></div>';
+  h+=banner()+'<div class="wrap" style="padding-top:2px">';
+  h+='<div class="caps">CHEMIST VISIT AND ORDER PROCUREMENT AREA</div>';
+  G.forEach((g,gi)=>{
+    let tot=0,cov=0;g.subs.forEach(a=>{const r=sum.areas[a];if(r){tot+=r.total;cov+=r.team}});
+    const open=S.openMain===g.id;
+    h+='<div class="mcard '+(open?'open':'')+'"><button class="mbtn" data-act="mainToggle" data-m="'+g.id+'"><span class="no">'+(g.id==='m0'?'•':(gi+1))+'</span><span class="grow"><b>'+esc(g.name)+'</b><br><span class="small muted">'+cov+' of '+tot+' covered · '+g.subs.length+' area'+(g.subs.length>1?'s':'')+'</span><div class="pbar"><i style="width:'+pct(cov,tot)+'%"></i></div></span><span class="tag '+(tot-cov?'r':'g')+'">'+(tot-cov?(tot-cov)+' uncovered':'Done')+'</span>'+IC.chev+'</button>';
+    if(open){
+      h+='<div class="subs">'+g.subs.map((a,i)=>{const r=sum.areas[a]||{total:0,team:0};const left=r.total-r.team;return '<button class="srow '+(S.area===a?'on':'')+'" data-act="pickArea" data-a="'+esc(a)+'"><span class="lt">'+String.fromCharCode(65+i)+'</span><span class="nm">'+esc(a)+'</span><span class="ct">'+r.team+'/'+r.total+'</span><span class="tag '+(left?'r':'g')+'">'+(left?left+' left':'Done')+'</span></button>'}).join('')+'</div>';
+    }
+    h+='</div>';
+  });
+  h+='<div class="search" style="margin-top:14px"><span>'+IC.search+'</span><input id="q" placeholder="Search any chemist by name, code or address" value="'+esc(S.q)+'" autocomplete="off"></div>';
+  h+='<div id="homelist">'+homeList()+'</div></div>';
+  return h;
+}
+function homeList(){
+  const m=mOf(today());
+  const q=S.q.trim().toLowerCase();
+  if(q){
+    const arr=CHEM.filter(c=>(c.name+' '+c.id+' '+c.leg+' '+c.addr+' '+c.phone+' '+chArea(c)).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+    if(!arr.length) return '<div class="placeholder">'+IC.search+'<div>No chemist matches "'+esc(S.q)+'"</div></div>';
+    const shown=arr.slice(0,60);
+    return '<div class="sechead"><b>Search results</b><span class="tiny muted">'+arr.length+' found'+(arr.length>shown.length?' · showing '+shown.length:'')+'</span></div><div class="list">'+shown.map(c=>chRow(c,true)).join('')+'</div>';
+  }
+  if(!S.area) return '<div class="placeholder">'+IC.pin+'<div><b style="color:var(--ink)">No area selected</b></div><div class="small">Open a main area above and pick an area to see its chemists, or use search.</div></div>';
+  let arr=CHEM.filter(c=>chArea(c)===S.area);
+  const total=arr.length,cov=arr.filter(c=>stat(c,m).cov).length;
+  arr=arr.filter(c=>{const s=stat(c,m);return S.flt==='all'||(S.flt==='team'&&!s.cov)||(S.flt==='me'&&s.by[S.me].v===0)});
+  arr.sort((a,b)=>a.name.localeCompare(b.name));
+  let h='<div class="selhead" id="areahead"><div class="grow"><div class="tiny muted">Selected area</div><b style="font-size:16px">'+esc(S.area)+'</b></div><button class="btn sec sm" data-act="clearArea">Clear</button></div>';
+  h+='<div class="flex between" style="margin:0 2px 6px"><span class="small muted">'+cov+' of '+total+' covered</span><button class="btn sm" data-act="newChem">'+IC.plus+' Add chemist</button></div><div class="pbar" style="margin:0 2px 10px"><i style="width:'+pct(cov,total)+'%"></i></div>';
+  h+='<div class="seg" style="margin-bottom:10px"><button class="'+(S.flt==='all'?'on':'')+'" data-act="flt" data-f="all">All</button><button class="'+(S.flt==='team'?'on':'')+'" data-act="flt" data-f="team">Team uncovered</button><button class="'+(S.flt==='me'?'on':'')+'" data-act="flt" data-f="me">My uncovered</button></div>';
+  if(!arr.length) return h+'<div class="placeholder">'+IC.ok+'<div>Nothing left in this filter</div></div>';
+  return h+'<div class="list">'+arr.map(c=>chRow(c)).join('')+'</div>';
+}
+
+function viewUnc(){
+  const m=S.month;
+  const sum=summary(m);
+  const mode=S.unc;
+  const gr={};let total=0;
+  CHEM.forEach(c=>{
+    const s=stat(c,m);
+    const unc=mode==='team'?!s.cov:s.by[S.me].v===0;
+    if(unc){(gr[chArea(c)]=gr[chArea(c)]||[]).push(c);total++}
+  });
+  const areas=areaList().filter(a=>gr[a]).sort((a,b)=>gr[b].length-gr[a].length);
+  let h=topbar('Uncovered Chemists',mlabel(m))+banner()+'<div class="wrap">'+monthNav()+'<div style="height:10px"></div>';
+  h+='<div class="seg"><button class="'+(mode==='team'?'on':'')+'" data-act="unc" data-u="team">Team</button><button class="'+(mode==='me'?'on':'')+'" data-act="unc" data-u="me">Me</button></div>';
+  const cov=CHEM.length-total;
+  h+='<div class="card" style="margin-top:12px"><div class="flex"><div class="grow"><div class="n" style="font-size:32px;font-weight:700;line-height:1.1;color:'+(total?'var(--bad)':'var(--ok)')+'">'+total+'</div><div class="small muted">'+(mode==='team'?'not visited by anyone':'not visited by me')+' · out of '+CHEM.length+'</div></div>'+ring(pct(cov,CHEM.length),70,8,'<span style="font-size:15px">'+pct(cov,CHEM.length)+'%</span>')+'</div>'+
+    (total?'<div class="flex" style="margin-top:12px"><button class="btn sec sm" data-act="copyUnc">'+IC.copy+' Copy list</button><button class="btn sec sm" data-act="expand">Expand / collapse</button></div>':'')+'</div><div style="height:12px"></div>';
+  if(!areas.length) h+='<div class="card"><div class="empty"><div style="color:var(--ok)">'+IC.ok.replace('<svg','<svg width="38" height="38"')+'</div><b>No uncovered chemists</b></div></div>';
+  areas.forEach(a=>{
+    h+='<details class="area"><summary><span>'+esc(a)+'</span><span class="cnt">'+gr[a].length+' / '+(sum.areas[a]?sum.areas[a].total:0)+'</span></summary>'+
+      gr[a].sort((x,y)=>x.name.localeCompare(y.name)).map(c=>'<div class="mini" data-act="open" data-id="'+c.id+'"><div class="t"><b>'+esc(c.name)+'</b><span>'+esc(c.addr||c.thana||'')+' · '+c.id+'</span></div>'+(c.credit?'<span class="tag w">Credit</span>':'')+'<button class="tick" style="width:40px;height:40px" data-act="quick" data-id="'+c.id+'" aria-label="Record visit">'+IC.check+'</button></div>').join('')+'</details>';
+  });
+  return h+'</div>';
+}
+
+function viewTeam(){
+  const m=S.month,sum=summary(m);
+  let h=topbar('Team Dashboard',mlabel(m))+banner()+'<div class="wrap">'+monthNav()+'<div style="height:12px"></div>';
+  h+='<div class="card"><div class="flex">'+ring(pct(sum.team,sum.total),104,11,'<div><div style="font-size:24px">'+pct(sum.team,sum.total)+'%</div><div class="tiny muted" style="font-weight:500">Team coverage</div></div>')+
+   '<div class="grow"><div class="kv"><span>Covered</span><span style="color:var(--ok);font-weight:700">'+sum.team+'</span></div><div class="kv"><span>Uncovered</span><span style="color:var(--bad);font-weight:700">'+(sum.total-sum.team)+'</span></div><div class="kv"><span>Total visits</span><span>'+sum.visits+'</span></div><div class="kv"><span>Total orders</span><span>'+sum.orders+'</span></div></div></div></div>';
+  h+='<div class="sechead"><b>Individual performance</b></div><div class="members">'+USERS.map(u=>{const p=sum.per[u.k];return '<div class="mem '+(u.k===S.me?'me':'')+'" style="--m:'+ucolor(u.k)+'"><div class="flex" style="gap:8px">'+av(u.k,34)+'<div class="nm">'+esc(uName(u.k))+(u.k===S.me?' (me)':'')+'</div></div><div class="big">'+p.cov+'</div><div class="tiny muted">chemists covered · '+pct(p.cov,sum.total)+'%</div><div class="pbar m" style="--m:'+ucolor(u.k)+';margin:8px 0"><i style="width:'+pct(p.cov,sum.total)+'%"></i></div><div class="row"><span>Visits</span><b>'+p.v+'</b></div><div class="row"><span>Orders</span><b>'+p.o+'</b></div><div class="row"><span>Visited only by</span><b>'+p.solo+'</b></div><div class="row"><span>Not yet visited</span><b style="color:var(--bad)">'+(sum.total-p.cov)+'</b></div></div>'}).join('')+'</div>';
+  h+='<div class="card" style="margin-top:12px"><h2>Coverage by area</h2><div class="tablewrap"><table><thead><tr><th>Area</th><th>Total</th><th>Team</th>'+USERS.map(u=>'<th style="color:'+ucolor(u.k)+'">'+esc(uShort(u.k))+'</th>').join('')+'</tr></thead><tbody>'+
+   groups().map(g=>'<tr><td colspan="'+(3+USERS.length)+'" style="background:var(--soft);font-weight:700;font-size:11.5px;letter-spacing:.5px">'+esc(g.name)+'</td></tr>'+g.subs.map(a=>{const r=sum.areas[a]||{total:0,team:0,per:{A:0,B:0,C:0,D:0}},p=pct(r.team,r.total);return '<tr><td title="'+esc(a)+'">'+esc(a)+'</td><td>'+r.total+'</td><td><span class="pct '+pctClass(p)+'">'+r.team+' · '+p+'%</span></td>'+USERS.map(u=>'<td>'+r.per[u.k]+'</td>').join('')+'</tr>'}).join('')).join('')+'</tbody></table></div></div>';
+  h+='<div style="margin-top:12px"><button class="btn block" data-act="csv">'+IC.down+' Download '+mlabel(m)+' report (CSV)</button></div>';
+  return h+'</div>';
+}
+
+function viewDir(){
+  const areas=areaList();
+  const D=S.dir;
+  let h=topbar('Chemist Directory',CHEM.length+' chemists · '+areas.length+' areas')+banner()+'<div class="wrap">';
+  h+='<div class="flex"><div class="search grow"><span>'+IC.search+'</span><input id="dq" placeholder="Search name, code, address, phone" value="'+esc(D.q)+'" autocomplete="off"></div><button class="btn sm" data-act="newChem" style="height:44px">'+IC.plus+' Add</button></div>';
+  h+='<div class="flex" style="margin:10px 0"><select id="darea" class="grow sel"><option value="">All areas</option>'+areas.map(a=>'<option '+(D.area===a?'selected':'')+' value="'+esc(a)+'">'+esc(a)+'</option>').join('')+'</select>'+
+   '<select id="dstat" class="sel"><option value="all">All status</option><option value="unc" '+(D.stat==='unc'?'selected':'')+'>Uncovered this month</option><option value="cov" '+(D.stat==='cov'?'selected':'')+'>Covered this month</option><option value="never" '+(D.stat==='never'?'selected':'')+'>Never visited</option></select></div>';
+  h+='<div class="flex gap6" style="margin-bottom:10px"><button class="chip '+(D.credit?'on':'')+'" data-act="dcredit">Credit customers</button><button class="chip '+(D.prop?'on':'')+'" data-act="dprop">Review proposed areas</button></div>';
+  h+='<div id="dirlist" class="list">'+dirList()+'</div></div>';
+  return h;
+}
+function dirList(){
+  const D=S.dir,m=mOf(today()),q=D.q.trim().toLowerCase();
+  let arr=CHEM.filter(c=>(!D.area||chArea(c)===D.area)&&(!D.credit||c.credit>0)&&(!D.prop||isProposed(c)));
+  if(q) arr=arr.filter(c=>(c.name+' '+c.id+' '+c.leg+' '+c.addr+' '+c.phone+' '+c.thana).toLowerCase().includes(q));
+  if(D.stat==='unc') arr=arr.filter(c=>!stat(c,m).cov);
+  if(D.stat==='cov') arr=arr.filter(c=>stat(c,m).cov);
+  if(D.stat==='never') arr=arr.filter(c=>!(idx().all[c.id]||[]).length);
+  const ao=areaList();arr.sort((a,b)=>ao.indexOf(chArea(a))-ao.indexOf(chArea(b))||a.name.localeCompare(b.name));
+  if(!arr.length) return '<div class="placeholder">'+IC.search+'<div>No chemists found</div></div>';
+  const shown=arr.slice(0,120);
+  return '<div class="tiny muted" style="margin:0 2px">'+arr.length+' chemists'+(arr.length>shown.length?' · showing first '+shown.length+', refine filters to see the rest':'')+'</div>'+shown.map(c=>{
+    const lt=lifetime(c),st=stat(c,m);
+    return '<div class="item" style="padding-right:12px"><div class="bar '+(st.cov?'ok':'')+'"></div><div class="mid" data-act="open" data-id="'+c.id+'"><div class="nm">'+esc(c.name)+'</div><div class="ad">'+esc(chArea(c))+' · '+esc(c.addr||c.thana||'')+'</div><div class="tags"><span class="tag">Code '+esc(c.id)+'</span><span class="tag p">'+lt.v+' visits</span><span class="tag">'+lt.o+' orders</span>'+credTag(c)+(isProposed(c)?'<span class="tag w">Area proposed</span>':'')+'</div></div></div>';
+  }).join('');
+}
+
+function viewMore(){
+  const prop=CHEM.filter(isProposed).length;
+  const del=deletedList();
+  const last=S.sync.last?S.sync.last.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'-';
+  let h=topbar('Settings','Profiles, sync and reports')+banner()+'<div class="wrap">';
+  h+='<div class="card"><h2>Signed in as</h2><div class="flex">'+av(S.me,48)+'<div class="grow"><b>'+esc(uName(S.me))+'</b><div class="small muted">Territory K51 · Beximco Pharmaceuticals</div></div><button class="btn sec sm" data-act="logout">Switch</button></div></div>';
+  h+='<div class="card"><h2>Team profiles</h2><div class="small muted" style="margin-bottom:6px">Tap a photo to upload a new picture. Edit the name and press Save.</div>'+
+    USERS.map(u=>'<div class="pf"><label class="edit" for="pfile-'+u.k+'">'+av(u.k,56)+'<i>'+IC.cam+'</i></label><input type="file" accept="image/*" id="pfile-'+u.k+'" data-pf="'+u.k+'" hidden><input type="text" id="pname-'+u.k+'" value="'+esc(uName(u.k))+'" autocomplete="off"><button class="btn sm" data-act="saveName" data-k="'+u.k+'">Save</button></div>'+(S.prof[u.k]&&S.prof[u.k].photo?'<div style="margin:-4px 0 6px 68px"><button class="small" style="color:var(--bad)" data-act="rmPhoto" data-k="'+u.k+'">Remove photo</button></div>':'')).join('')+'</div>';
+  h+='<div class="card"><h2>Install on this phone</h2>'+(isStandalone()?'<div class="small" style="color:var(--ok)">Installed: you are using the app version.</div>':(deferredInstall?'<div class="small muted" style="margin-bottom:10px">Add K51 Coverage to your home screen and use it like a normal app.</div><button class="btn" data-act="install">Install app</button>':'<div class="small muted">Android (Chrome): menu (three dots) > Install app / Add to Home screen.<br>iPhone (Safari): Share button > Add to Home Screen.</div>'))+'</div>';
+  h+='<div class="card"><h2>Team sync (Firebase)</h2><div class="small muted" style="margin-bottom:10px">'+(S.fb?'Connected · last sync '+last+(S.sync.err?' · error: '+esc(S.sync.err):''):'Not connected. Add your Firebase Realtime Database URL so all four colleagues share one dataset. Setup steps are in FIREBASE_SETUP.md.')+'</div>'+
+   '<div class="field"><label>Database URL</label><input id="fburl" placeholder="https://your-project-default-rtdb.region.firebasedatabase.app" value="'+esc(S.fb)+'" autocapitalize="off" autocomplete="off"></div>'+
+   '<div class="flex"><button class="btn sm" data-act="saveFb">Save and test</button><button class="btn sec sm" data-act="syncNow">Sync now</button></div>'+
+   (S.pending.length?'<div class="small" style="margin-top:8px;color:var(--warn)">'+S.pending.length+' change(s) waiting to sync. They upload automatically when you are online.</div>':'')+'</div>';
+  h+='<div class="card"><h2>Chemist data</h2><div class="kv"><span>Active chemists</span><span>'+CHEM.length+'</span></div><div class="kv"><span>Areas awaiting review</span><span>'+prop+'</span></div><div class="kv"><span>Deleted chemists</span><span>'+del.length+'</span></div><div class="flex" style="margin-top:10px"><button class="btn sec sm" data-act="gotoProp">Review proposed areas</button><button class="btn sec sm" data-act="newChem">'+IC.plus+' Add chemist</button></div>'+
+    (del.length?'<div style="margin-top:12px">'+del.map(c=>'<div class="hist"><span class="grow"><b>'+esc(c.name)+'</b><br><span class="tiny muted">'+esc(c.addr||'')+'</span></span><button class="btn sec sm" data-act="restore" data-id="'+esc(c.id)+'">Restore</button></div>').join('')+'</div>':'')+'</div>';
+  h+='<div class="card"><h2>Monthly report</h2>'+monthNav()+'<button class="btn block" style="margin-top:10px" data-act="csv">'+IC.down+' Download '+mlabel(S.month)+' report</button></div>';
+  h+='<div class="card"><div class="small muted">Source data: master chemist report. A chemist counts as covered once there is at least one visit in the month. Coverage restarts each month; previous months stay available in the month selector and reports. Areas not in the main list are grouped under OTHERS.</div></div>';
+  return h+'</div>';
+}
+
+function areaSelect(id,sel){
+  const opts=allAreaChoices();
+  let h='<select id="'+id+'" class="sel">';
+  groups().forEach(g=>{h+='<optgroup label="'+esc(g.name)+'">'+g.subs.map(a=>'<option '+(a===sel?'selected':'')+' value="'+esc(a)+'">'+esc(a)+'</option>').join('')+'</optgroup>'});
+  if(!areaList().includes('OTHERS')) h+='<optgroup label="OTHERS"><option '+(sel==='OTHERS'?'selected':'')+' value="OTHERS">OTHERS</option></optgroup>';
+  return h+'</select>';
+}
+const thanaList=()=>'<datalist id="thanas">'+[...new Set(CHEM.map(c=>c.thana).filter(Boolean))].map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist>';
+
+function formFields(c){
+  c=c||{};
+  return '<div class="field"><label>Chemist name *</label><input id="ef-name" value="'+esc(c.name||'')+'" autocomplete="off"></div>'+
+   '<div class="field"><label>Address</label><input id="ef-addr" value="'+esc(c.addr||'')+'" autocomplete="off"></div>'+
+   '<div class="row2"><div class="field"><label>Thana</label><input id="ef-thana" list="thanas" value="'+esc(c.thana||'')+'" autocomplete="off"></div><div class="field"><label>Phone</label><input id="ef-phone" inputmode="tel" value="'+esc(c.phone||'')+'" autocomplete="off"></div></div>'+
+   '<div class="field"><label>Area</label>'+areaSelect('ef-area',c.area||S.area||'')+'</div>'+
+   '<div class="row2"><div class="field"><label>Credit limit (BDT)</label><input id="ef-credit" inputmode="numeric" value="'+esc(c.credit||'')+'" autocomplete="off"></div><div class="field"><label>Credit days</label><input id="ef-days" value="'+esc(c.days||'Immediate')+'" autocomplete="off"></div></div>'+thanaList();
+}
+function newSheetHTML(){
+  return '<div class="grab"></div><div class="flex between"><div style="font-size:19px;font-weight:700">Add chemist</div><button class="btn sec sm" data-act="close">Close</button></div>'+
+   '<div class="card" style="margin-top:12px">'+formFields({area:S.area})+'<div class="field"><label>Customer code (optional)</label><input id="ef-code" inputmode="numeric" placeholder="Leave blank to auto-generate" autocomplete="off"></div><button class="btn block" data-act="createChem">Add chemist</button></div>';
+}
+
+function sheetHTML(c){
+  const m=mOf(today());
+  const st=stat(c,m),lt=lifetime(c);
+  let h='<div class="grab"></div>';
+  h+='<div class="flex between" style="align-items:flex-start"><div class="grow"><div style="font-size:19px;font-weight:700;line-height:1.25">'+esc(c.name)+'</div><div class="small muted">'+esc(chArea(c))+'</div></div><button class="btn sec sm" data-act="close">Close</button></div>';
+  h+='<div class="hl"><div class="stat"><div class="n" style="color:var(--pri)">'+st.v+'</div><div class="l">Visits this month</div></div><div class="stat"><div class="n">'+st.o+'</div><div class="l">Orders this month</div></div><div class="stat"><div class="n">'+lt.v+'<span class="small muted"> / '+lt.o+'</span></div><div class="l">All-time visits / orders</div></div></div>';
+  h+='<div class="card"><div class="field" style="margin-bottom:10px"><label>Visit date</label><input type="date" id="sdate" value="'+S.sheetDate+'" max="'+today()+'"></div>'+
+     '<div class="flex"><button class="btn grow" data-act="add" data-id="'+esc(c.id)+'" data-o="1">'+IC.check.replace('<svg','<svg width="18" height="18"')+' Visit + order</button><button class="btn sec grow" data-act="add" data-id="'+esc(c.id)+'" data-o="0">Visit only</button></div></div>';
+  h+='<div class="card"><h2>Who has visited ('+mlabel(m)+')</h2><div class="tablewrap"><table class="mtbl"><thead><tr><th>Name</th><th>Month</th><th>Orders</th><th>All-time</th><th>Last</th></tr></thead><tbody>'+
+   USERS.map(u=>{const a=st.by[u.k],b=lt.by[u.k];return '<tr><td><span class="dotu" style="--m:'+ucolor(u.k)+';display:inline-block;margin-right:6px"></span>'+esc(uShort(u.k))+(u.k===S.me?' (me)':'')+'</td><td>'+(a.v?'<b>'+a.v+'</b>':'<span class="tag r">None</span>')+'</td><td>'+a.o+'</td><td>'+b.v+'</td><td class="tiny">'+(b.last?dshort(b.last).slice(0,-5):'-')+'</td></tr>'}).join('')+'</tbody></table></div>'+
+   '<div class="small" style="margin-top:8px">'+(function(){const no=USERS.filter(u=>!st.by[u.k].v);return no.length?'Not visited this month: <b style="color:var(--bad)">'+no.map(u=>esc(uShort(u.k))).join(', ')+'</b>':'<b style="color:var(--ok)">Visited by everyone this month</b>'})()+'</div></div>';
+  h+='<div class="card"><h2>Chemist details</h2>'+
+   '<div class="kv"><span>Customer code</span><span>'+esc(c.id)+'</span></div>'+(c.leg?'<div class="kv"><span>Legacy code</span><span>'+esc(c.leg)+'</span></div>':'')+
+   '<div class="kv"><span>Customer since</span><span>'+esc(c.created||'-')+'</span></div></div>';
+  h+='<div class="card"><h2>Edit / move chemist</h2>'+(isProposed(c)?'<div class="small" style="margin-bottom:8px;color:var(--warn)">This area was proposed from the address. Please confirm it or choose another.</div>':'')+formFields(c)+
+   '<div class="flex"><button class="btn grow" data-act="saveChem" data-id="'+esc(c.id)+'">Save changes</button></div></div>';
+  h+='<div class="card dangerzone"><h2>Remove chemist</h2><div class="small muted" style="margin-bottom:10px">Removes this chemist from all lists. Visit history is kept and the chemist can be restored from Settings.</div><button class="btn danger block" data-act="delChem" data-id="'+esc(c.id)+'">Delete chemist</button></div>';
+  h+='<div class="card"><h2>Visit history</h2>'+(lt.a.length?lt.a.slice(0,15).map(v=>{return '<div class="hist"><span class="dotu" style="--m:'+ucolor(v.u)+'"></span><span class="grow"><b>'+esc(U(v.u)?uShort(v.u):v.u)+'</b> · '+dshort(v.d)+'</span>'+(v.o?'<span class="tag g">Order</span>':'<span class="tag">No order</span>')+(v.u===S.me?'<button class="btn warn sm" data-act="del" data-v="'+v.id+'">Delete</button>':'')+'</div>'}).join(''):'<div class="small muted">No visits recorded yet</div>')+(lt.a.length>15?'<div class="tiny muted" style="margin-top:6px">Showing the latest 15</div>':'')+'</div>';
+  return h;
+}
+function openSheet(id){S.sheet=id;S.sheetDate=today();paintSheet(true);document.getElementById('scrim').classList.add('show')}
+function closeSheet(){S.sheet=null;document.getElementById('scrim').classList.remove('show')}
+function paintSheet(reset){
+  if(!S.sheet)return;
+  const sh=document.getElementById('sheet'),sc=sh.scrollTop;
+  if(S.sheet==='__new'){ if(!reset) return; sh.innerHTML=newSheetHTML();sh.scrollTop=0;return }
+  const c=CHEM.find(x=>x.id===S.sheet);if(!c){closeSheet();return}
+  // do not clobber text being typed in the edit form while background sync repaints
+  const ae=document.activeElement;
+  if(!reset&&ae&&sh.contains(ae)&&/^(INPUT|SELECT)$/.test(ae.tagName)&&ae.id!=='sdate') return;
+  sh.innerHTML=sheetHTML(c);sh.scrollTop=reset?0:sc;
+}
+
+function loginView(){
+  return '<div class="login"><img src="k51-logo.png" alt="Chemist Coverage of K51" style="width:112px;height:112px;border-radius:24px;margin-bottom:14px;box-shadow:var(--shadow)"><h1>K51 Chemist Coverage</h1><div class="muted">Beximco Pharmaceuticals · Territory K51<br>Select your name to continue.</div>'+
+   USERS.map(u=>'<button class="ubtn" data-act="login" data-k="'+u.k+'" style="--m:'+ucolor(u.k)+'">'+av(u.k,46)+'<span>'+esc(uName(u.k))+'</span></button>').join('')+'</div>';
+}
+
+/* ============ render ============ */
+function render(keepScroll){
+  const app=document.getElementById('app'),nav=document.getElementById('nav');
+  if(!S.me){app.innerHTML=loginView();nav.style.display='none';return}
+  const y=window.scrollY;
+  const fn={home:viewHome,unc:viewUnc,team:viewTeam,dir:viewDir,more:viewMore}[S.tab]||viewHome;
+  const open=[...document.querySelectorAll('details.area[open]')].map(d=>d.querySelector('summary span').textContent);
+  const ae=document.activeElement,focusId=ae&&ae.id,typed=ae&&ae.tagName==='INPUT'&&ae.id&&!ae.closest('#sheet')?ae.value:null;
+  app.innerHTML=fn();
+  document.querySelectorAll('details.area').forEach(d=>{if(open.includes(d.querySelector('summary span').textContent))d.open=true});
+  const sum=summary(mOf(today()));
+  const uncN=CHEM.length-sum.team;
+  nav.style.display='block';
+  document.getElementById('navin').innerHTML=[['home','Home',IC.home],['unc','Pending',IC.todo],['team','Team',IC.team],['dir','Chemists',IC.list],['more','Settings',IC.more]].map(t=>'<button class="'+(S.tab===t[0]?'on':'')+'" data-act="tab" data-t="'+t[0]+'">'+t[2]+'<span>'+t[1]+'</span>'+(t[0]==='unc'&&uncN?'<i>'+uncN+'</i>':'')+'</button>').join('');
+  if(keepScroll) window.scrollTo(0,y);
+  if(focusId){const f=document.getElementById(focusId);if(f&&f.tagName==='INPUT'){if(typed!==null)f.value=typed;f.focus();const l=f.value.length;try{f.setSelectionRange(l,l)}catch(e){}}}
+  paintSheet();
+}
+
+/* ============ events ============ */
+function val(id){const e=document.getElementById(id);return e?e.value.trim():''}
+function readForm(){
+  return {name:val('ef-name'),addr:val('ef-addr'),thana:val('ef-thana'),phone:val('ef-phone'),area:val('ef-area'),credit:parseInt(val('ef-credit').replace(/[^\d]/g,''),10)||0,days:val('ef-days')||'Immediate'};
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act;
+  if(t.tagName==='A')e.preventDefault();
+  if(a==='tab'){S.tab=t.dataset.t;window.scrollTo(0,0);render();if(S.tab!=='more')sync()}
+  else if(a==='login'){S.me=t.dataset.k;LS.set('k51.user',S.me);render();sync()}
+  else if(a==='logout'){S.me=null;LS.set('k51.user',null);render()}
+  else if(a==='mainToggle'){S.openMain=S.openMain===t.dataset.m?null:t.dataset.m;render(true)}
+  else if(a==='pickArea'){S.area=t.dataset.a;S.q='';S.flt='all';render(true);const el=document.getElementById('areahead');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='clearArea'){S.area='';render(true)}
+  else if(a==='flt'){S.flt=t.dataset.f;render(true)}
+  else if(a==='quick'){e.stopPropagation();quickTick(t.dataset.id)}
+  else if(a==='open'){openSheet(t.dataset.id)}
+  else if(a==='close'){closeSheet()}
+  else if(a==='newChem'){S.sheet='__new';paintSheet(true);document.getElementById('scrim').classList.add('show')}
+  else if(a==='createChem'){
+    const f=readForm();
+    if(!f.name){toast('Please enter the chemist name');return}
+    let id=val('ef-code').replace(/\s+/g,'');
+    if(!id) id='N'+Date.now().toString(36).toUpperCase();
+    if(CHEM.some(c=>c.id===id)||S.nw[id]||BASE.some(c=>c.id===id)){toast('This customer code already exists');return}
+    const rec=Object.assign({id:id,leg:'',asrc:'user',created:today()},f);
+    S.nw[id]=rec;persist();invalidate();queue('put','chemNew/'+id,rec);
+    closeSheet();toast('Chemist added: '+f.name);render(true);
+  }
+  else if(a==='saveChem'){
+    const f=readForm();
+    if(!f.name){toast('Chemist name cannot be empty');return}
+    saveEdit(t.dataset.id,f);
+    toast('Changes saved');render(true);paintSheet(true);
+  }
+  else if(a==='delChem'){
+    const c=CHEM.find(x=>x.id===t.dataset.id);
+    if(c&&confirm('Delete "'+c.name+'"? You can restore it later from Settings.')){
+      saveEdit(c.id,{deleted:1});closeSheet();toast('Chemist deleted: '+c.name);render(true);
+    }
+  }
+  else if(a==='restore'){
+    const id=t.dataset.id,e=Object.assign({},S.ed[id]||{});delete e.deleted;
+    if(Object.keys(e).length){S.ed[id]=e;persist();queue('put','chemEdits/'+id,e)}else{delete S.ed[id];persist();queue('del','chemEdits/'+id)}
+    invalidate();toast('Chemist restored');render(true);
+  }
+  else if(a==='add'){
+    const c=CHEM.find(x=>x.id===t.dataset.id),inp=document.getElementById('sdate');
+    const d=(inp&&inp.value)||today();
+    const dup=(idx().all[c.id]||[]).some(v=>v.u===S.me&&v.d===d);
+    const vid=addVisit(c,t.dataset.o==='1',d);
+    toast((dup?'Additional visit recorded: ':'Visit recorded: ')+c.name,()=>{delVisit(vid);render(true)});
+    render(true);
+  }
+  else if(a==='del'){delVisit(t.dataset.v);toast('Visit deleted');render(true)}
+  else if(a==='month'){S.month=shiftMonth(S.month,+t.dataset.d);if(S.fb&&!S.pulled[S.month])sync();render(true)}
+  else if(a==='unc'){S.unc=t.dataset.u;render(true)}
+  else if(a==='expand'){const ds=[...document.querySelectorAll('details.area')];const all=ds.every(d=>d.open);ds.forEach(d=>d.open=!all)}
+  else if(a==='copyUnc'){copyUnc()}
+  else if(a==='csv'){exportCsv()}
+  else if(a==='dcredit'){S.dir.credit=!S.dir.credit;render(true)}
+  else if(a==='dprop'){S.dir.prop=!S.dir.prop;render(true)}
+  else if(a==='gotoProp'){S.dir={q:'',area:'',stat:'all',credit:false,prop:true};S.tab='dir';render();window.scrollTo(0,0)}
+  else if(a==='install'){if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;render(true)})}}
+  else if(a==='saveName'){
+    const k=t.dataset.k,n=val('pname-'+k);
+    if(!n){toast('Name cannot be empty');return}
+    saveProfile(k,{name:n});toast('Profile saved');render(true);
+  }
+  else if(a==='rmPhoto'){const k=t.dataset.k;const p=Object.assign({},S.prof[k]||{});delete p.photo;S.prof[k]=p;persist();queue('put','profiles/'+k,p);render(true)}
+  else if(a==='saveFb'){
+    const v=document.getElementById('fburl').value.trim().replace(/\/+$/,'');
+    S.fb=v;LS.set('k51.fb',v);
+    if(!v){toast('Switched back to local mode');render();return}
+    S.sync={st:'busy',last:null,err:''};
+    sync(true).then(()=>toast(S.sync.st==='ok'?'Connected successfully':'Connection failed: '+S.sync.err));
+  }
+  else if(a==='syncNow'){sync(true).then(()=>toast(S.sync.st==='ok'?'Sync complete':S.fb?'Sync failed: '+S.sync.err:'No Firebase URL configured'))}
+});
+document.getElementById('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.q=e.target.value;document.getElementById('homelist').innerHTML=homeList()}
+  else if(e.target.id==='dq'){S.dir.q=e.target.value;document.getElementById('dirlist').innerHTML=dirList()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='darea'){S.dir.area=t.value;document.getElementById('dirlist').innerHTML=dirList()}
+  else if(t.id==='dstat'){S.dir.stat=t.value;document.getElementById('dirlist').innerHTML=dirList()}
+  else if(t.id==='sdate'){S.sheetDate=t.value}
+  else if(t.dataset&&t.dataset.pf&&t.files&&t.files[0]){
+    const k=t.dataset.pf;
+    fileToAvatar(t.files[0]).then(url=>{saveProfile(k,{photo:url});toast('Photo updated');render(true)}).catch(()=>toast('Could not read that image'));
+  }
+});
+
+function copyUnc(){
+  const m=S.month,mode=S.unc,gr={};let n=0;
+  CHEM.forEach(c=>{const s=stat(c,m);const u=mode==='team'?!s.cov:s.by[S.me].v===0;if(u){(gr[chArea(c)]=gr[chArea(c)]||[]).push(c);n++}});
+  let t='K51 uncovered chemists ('+(mode==='team'?'team':uShort(S.me))+') - '+mlabel(m)+' - total '+n+'\n';
+  groups().forEach(g=>{const as=g.subs.filter(a=>gr[a]);if(!as.length)return;t+='\n== '+g.name+' ==\n';as.forEach(a=>{t+='\n'+a+' ('+gr[a].length+')\n'+gr[a].map(c=>'- '+c.name+' ['+c.id+']').join('\n')+'\n'})});
+  const done=()=>toast('List copied to clipboard');
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done)); else fallbackCopy(t,done);
+}
+function fallbackCopy(t,cb){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb()}catch(e){toast('Copy failed')}ta.remove()}
+function exportCsv(){
+  const m=S.month;
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const head=['Main Area','Customer Code','Legacy Code','Name','Area','Thana','Credit Limit (BDT)','Days Limit','Team Covered','Total Visits','Total Orders'];
+  USERS.forEach(u=>{head.push(uShort(u.k)+' Visits');head.push(uShort(u.k)+' Orders')});
+  const rows=[head.map(q).join(',')];
+  const ao=areaList(),mainOf={};groups().forEach(g=>g.subs.forEach(a=>mainOf[a]=g.name));
+  CHEM.slice().sort((a,b)=>ao.indexOf(chArea(a))-ao.indexOf(chArea(b))||a.name.localeCompare(b.name)).forEach(c=>{
+    const s=stat(c,m);
+    const r=[mainOf[chArea(c)]||'OTHERS',c.id,c.leg,c.name,chArea(c),c.thana,c.credit,c.days,s.cov?'Yes':'No',s.v,s.o];
+    USERS.forEach(u=>{r.push(s.by[u.k].v);r.push(s.by[u.k].o)});
+    rows.push(r.map(q).join(','));
+  });
+  const blob=new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='K51_Coverage_'+m+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  toast('Report downloaded');
+}
+
+/* ============ install (PWA) ============ */
+let deferredInstall=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S.me&&S.tab==='more')render(true)});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('App installed');if(S.me)render(true)});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+
+/* ============ boot ============ */
+invalidate();
+render();
+if(S.me) sync();
+setInterval(()=>{if(!document.hidden&&S.fb)sync()},25000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.fb)sync()});
+window.addEventListener('online',()=>sync());
+</script>
+</body>
+</html>

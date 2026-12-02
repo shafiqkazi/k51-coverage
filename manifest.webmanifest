@@ -1,0 +1,32 @@
+{
+ "id": "./",
+ "name": "K51 Chemist Coverage",
+ "short_name": "K51 Coverage",
+ "description": "Chemist visit and order coverage tracker for Territory K51",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#ffffff",
+ "theme_color": "#0f766e",
+ "icons": [
+  {
+   "src": "k51-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "k51-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "k51-icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
